@@ -1,0 +1,36 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# secrets and local config
+.env
+*.pem
+*.key
+*.crt
+instance/
+
+# local databases and generated data
+*.db
+*.sqlite
+*.sqlite3
+ml/output/
+*.joblib
+*.pkl
+
+# notebooks
+.ipynb_checkpoints/
+
+# editors and os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
