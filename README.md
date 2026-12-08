@@ -52,6 +52,7 @@ flowchart LR
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted |
 | [Requirements traceability](docs/traceability.md) | Each supervisor requirement mapped to the design and its evidence |
 | [Design decisions](docs/decisions.md) | What we chose, what we rejected and why |
+| [Dashboard wireframes](docs/diagrams/dashboard-wireframes.png) | Admin dashboard screens and navigation ([draw.io source](docs/diagrams/dashboard-wireframes.drawio)) |
 
 ## Research questions
 
