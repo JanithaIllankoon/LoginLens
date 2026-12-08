@@ -30,7 +30,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 |---|---|---|---|---|---|
 | D1 | Repeated failures for one account, with a justified window and threshold | R1 in [detection-rules.md](detection-rules.md) | Unit tests: one attempt below the threshold gives no alert; at the threshold gives an alert | Detection | Designed |
 | D2 | Failures against multiple accounts from one source | R2 | Unit tests as D1 | Detection | Designed |
-| D3 | Repeated failures followed by a success for the same account | R3, escalating R1 | Unit tests as D1, plus fail ×3 then success gives one alert, not two | Detection | Designed |
+| D3 | Repeated failures followed by a success for the same account | R3, escalating R1 | Unit tests as D1, plus 5 failures then a success gives exactly one alert, upgraded from R1 to R3, with all 6 events linked; 3 failures then a success gives one R3 alert and no R1 alert | Detection | Designed |
 | D4 | Store an explanation and the supporting events when a rule triggers | `alerts.explanation`, `alert_events` | Test: each alert has an explanation and at least one linked event | Detection | Designed |
 | D5 | Show the reason and priority for each applicable alert, using earlier logins to prioritise shared-network alerts | Context-aware priority for R2, `priority_reason` | Priority evaluation (E1) | Detection | Designed |
 | D6 | Explain what each rule assumes and how shared sources and typing errors cause false alerts | "Assumes" and "Likely false alert" rows in [detection-rules.md](detection-rules.md) | Report section | Detection | Designed |
@@ -59,7 +59,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 
 | ID | Requirement | Where in the design | Evidence | Owner | Status |
 |---|---|---|---|---|---|
-| E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | `base_priority` and `priority` stored side by side | Priority evaluation table | Detection | Designed |
+| E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | `base_priority` and `priority` stored side by side; `alert_changes` keeps each R2 decision even after an upgrade to R4 | Priority evaluation table | Detection | Designed |
 | E2 | One-run Week 10 demo: login → authenticated event → explained alert → saved review | Whole architecture | Live demo | All | Designed |
 | E3 | Source code with setup instructions, scenarios, experiment script and results, report | Repository layout | Final submission | All | Designed |
 | E4 | GitHub to track contributions, integration work and issues | Repository | Commit history and issues | All | Designed |

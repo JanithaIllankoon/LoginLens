@@ -13,7 +13,7 @@ All windows and thresholds below are starting values. They are tuned on the vali
 | R1 | Repeated failures | account | 10 min | ≥ 5 failed or rate-limited attempts | Medium | Supervisor |
 | R2 | Failures across several accounts | source | 10 min | failures on ≥ 4 distinct accounts | Medium, can be lowered | Supervisor |
 | R3 | Repeated failures, then a success | account | 10 min | ≥ 3 failures followed by a success | High | Supervisor |
-| R4 | Spray, then an unfamiliar success | source | 10 min | R2 is met and the same source signs in to an account that is not familiar with it | High, never lowered | Group 9 |
+| R4 | Spray, then an unfamiliar success | source | 10 min | after R2 is met, the same source signs in to an account that is not familiar with it | High, never lowered | Group 9 |
 | R5 | Success from many sources | account | 10 min | successful sign-ins from ≥ 3 distinct sources | High | Group 9 |
 
 Each rule covers a different attack:
@@ -45,6 +45,7 @@ When a chain escalates, the open alert is **upgraded** (rule, priority and expla
 - **One open alert per key.** While an alert for the same chain and key is still open, and the new event falls within the window of its last supporting event, the event is attached to that alert. After that, a new alert is created.
 - **Failed attempts** means `result` is `failure` or `rate_limited`.
 - **Every alert stores** its rule, key, window start and end, an explanation sentence, its priority and the reason for it, its context flags, and links to every supporting event.
+- **Every change is recorded.** Each time an alert is created or upgraded, its rule, priority and reason are added to `alert_changes`, so an upgrade never erases the earlier decision.
 
 ## R1 Repeated failures
 
@@ -92,15 +93,15 @@ When a chain escalates, the open alert is **upgraded** (rule, priority and expla
 
 | | |
 |---|---|
-| Detects | A password spray that worked: one source fails across many accounts, then gets into one of them. |
+| Detects | A password spray that may have worked: one source fails across many accounts, then signs in to an account it has no history with. |
 | Key, window | `source`, 10 minutes. |
-| Triggers | The R2 condition is met for the source, and within the same window the source signs in successfully to an account that is **not familiar** with that source. |
-| Why it is needed | In a spray each account is usually tried only once or twice, so R1 and R3, which count failures per account, never fire. R2 shows the spray but not whether it succeeded. R4 links the two. |
+| Triggers | The R2 condition is met for the source, and **after that point**, within the same window, the source signs in successfully to an account that is **not familiar** with that source. A success before the spray reaches the R2 threshold does not count. |
+| Why it is needed | In a spray each account is usually tried only once or twice, so R1 and R3, which count failures per account, never fire. R2 shows the spray but not whether it succeeded. R4 links the two. The successful account is not required to have failed first, because in a real spray the account that falls usually succeeds on its first attempt. |
 | Why familiarity is used | On an office network successful sign-ins happen all the time. Only a success on an account that does not normally sign in from that source is suspicious. This reuses the familiarity check built for the context-aware priority. |
 | Assumes | An attacker's source has no history of successful sign-ins for the account it breaks into. |
 | Likely false alert | A new employee's first sign-in from the office during a burst of other people's typing mistakes. |
 | Likely miss | An attacker who sprays from one source and signs in from another. |
-| Explanation | `Failed sign-ins on 6 accounts from 203.0.113.25, then a successful sign-in to emp-0117 at 09:08. emp-0117 has no earlier successful sign-ins from this source.` |
+| Explanation | `Possible successful spray: failed sign-ins on 6 accounts from 203.0.113.25, then a successful sign-in to emp-0117 at 09:08. emp-0117 has no earlier successful sign-ins from this source.` The wording says "possible" because R4 cannot tell an attacker from a legitimate new user on the same network. |
 | Priority | High. Never lowered by the context-aware priority. |
 
 ## R5 Success from many sources (Group 9)

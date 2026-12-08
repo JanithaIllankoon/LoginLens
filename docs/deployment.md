@@ -8,11 +8,11 @@ This is how LoginLens runs for development and the Week 10 demo, and how we show
 
 | Process | Listens on | Reached by |
 |---|---|---|
-| Employee portal (Flask) | `127.0.0.1:5001` | Caddy only |
-| Monitoring app (Flask) | `127.0.0.1:5002` | Caddy only |
+| Employee portal (Flask) | `127.0.0.1:5001` | Caddy (requests without the proxy secret are refused) |
+| Monitoring app (Flask) | `127.0.0.1:5002` | Caddy (requests without the proxy secret are refused) |
 | Caddy | `https://localhost:8444` → portal, `https://localhost:8443` → monitor | Browsers, the portal's event sender, the scenario replay script |
 
-Both Flask apps bind to `127.0.0.1`, never `0.0.0.0`. That way nothing can reach them except through Caddy, and nobody can send a forged `X-Forwarded-For` header straight to Flask.
+Both Flask apps bind to `127.0.0.1`, never `0.0.0.0`, so other machines cannot reach them. Loopback alone does not make Caddy the only caller: any program on the same machine can still connect to ports 5001 and 5002. So Caddy adds a secret `X-LoginLens-Proxy` header to every request it forwards, and both apps refuse any request without it. A local program that skips Caddy cannot skip TLS or send a forged `X-Forwarded-For` header.
 
 ```
 Browser ──HTTPS──► Caddy :8444 ──HTTP on loopback──► portal 127.0.0.1:5001
@@ -36,17 +36,22 @@ Starting `Caddyfile` (to be confirmed when the HTTPS setup is built):
 }
 
 https://localhost:8443 {
-	reverse_proxy 127.0.0.1:5002
+	reverse_proxy 127.0.0.1:5002 {
+		header_up X-LoginLens-Proxy {env.PROXY_SECRET}
+	}
 }
 
 https://localhost:8444 {
-	reverse_proxy 127.0.0.1:5001
+	reverse_proxy 127.0.0.1:5001 {
+		header_up X-LoginLens-Proxy {env.PROXY_SECRET}
+	}
 }
 ```
 
 - `local_certs` makes Caddy issue certificates from its own local certificate authority (CA). No internet access or domain name is needed.
 - `auto_https disable_redirects` stops Caddy from also opening port 80 for HTTP-to-HTTPS redirects.
 - Caddy sets `X-Forwarded-For` to the real client address and ignores any value the client sends, because no trusted proxies are configured.
+- `header_up` sets `X-LoginLens-Proxy` to the value of `PROXY_SECRET` from the environment, replacing any value a client sends. Caddy and both apps read the same `PROXY_SECRET`.
 
 ### The CA certificate
 
@@ -62,7 +67,7 @@ The portal checks the monitoring app's certificate against Caddy's root certific
 
 ### Flask behind Caddy
 
-Each app wraps itself in Werkzeug's `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)`. It trusts exactly one proxy (Caddy), so `request.remote_addr` becomes the real client address used as the event `source`.
+Each app first checks that the request carries `X-LoginLens-Proxy` matching `PROXY_SECRET` (compared with `hmac.compare_digest`) and returns `403` if not. Only then does Werkzeug's `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)` apply. It trusts exactly one proxy (Caddy), so `request.remote_addr` becomes the real client address used as the event `source`.
 
 ## Start-up order
 
@@ -87,5 +92,6 @@ Run these in the demo, in this order. Each one produces evidence for the report.
 | 3 | Same capture with filter `tcp.port == 5002` | The decrypted JSON on the Caddy-to-Flask hop. This shows where TLS ends and why that hop is kept on loopback. |
 | 4 | Point `MONITOR_CA_BUNDLE` at a wrong certificate and sign in | The portal refuses the connection (certificate check fails), and the event stays `pending` in the outbox. This also demonstrates a visible delivery failure. |
 | 5 | `curl` to `/api/events` with no token, then a wrong token | `401 Unauthorized` both times. |
+| 6 | `curl http://127.0.0.1:5002/api/events`, skipping Caddy | `403 Forbidden`, because the proxy secret header is missing. |
 
 Screenshots of 1, 2 and 4 go into the report's security evidence section.

@@ -63,17 +63,17 @@ sequenceDiagram
     P->>PDB: Save event to outbox (pending)
     P->>API: POST /api/events + service token (3 s timeout)
     alt Valid token and fields, new event_id
-        API->>MDB: Insert event, commit
+        API->>MDB: Insert event with detection_status = pending, commit
         API->>DE: Run rules for this account and source
         alt Rules run normally
-            DE->>MDB: Create or upgrade alert, link evidence
+            DE->>MDB: Create or upgrade alert, link evidence, mark event done
         else A rule raises an error
             DE->>MDB: Mark event detection_status = error, log it
         end
         API-->>P: 201 Created (event is stored either way)
         P->>PDB: Mark sent
     else Duplicate event_id
-        API-->>P: 200 OK
+        API-->>P: 200 OK (a stored event still pending is picked up by the rerun)
         P->>PDB: Mark sent
     else Invalid field
         API-->>P: 400 Bad Request
@@ -98,7 +98,7 @@ Full definitions, assumptions, likely false alerts and misses for each rule are 
 | R1 | Repeated failures | account | 10 min | ≥ 5 failed or rate-limited attempts | Medium |
 | R2 | Failures across several accounts | source | 10 min | failures on ≥ 4 distinct accounts | Medium, can be lowered |
 | R3 | Repeated failures, then a success | account | 10 min | ≥ 3 failures followed by a success | High |
-| R4 | Spray, then an unfamiliar success | source | 10 min | R2 is met and the source signs in to an account not familiar with it | High, never lowered |
+| R4 | Spray, then an unfamiliar success | source | 10 min | after R2 is met, the source signs in to an account not familiar with it | High, never lowered |
 | R5 | Success from many sources | account | 10 min | successful sign-ins from ≥ 3 distinct sources | High |
 
 R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's own rules. Windows and thresholds are starting values, tuned on the validation scenarios and frozen before the held-out test set is used.
@@ -107,6 +107,7 @@ R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's own rules. W
 
 - **Escalation, not duplication.** R3 upgrades an open R1 alert for the same account, and R4 upgrades an open R2 alert for the same source. A fail, fail, fail, success sequence produces one alert, not two.
 - **One open alert per key.** While an alert for the same chain and key is open, and a new matching event falls within the window of its last supporting event, the event is attached to that alert.
+- **Change history.** Every time an alert is created or upgraded, its rule, priority and priority reason are written to `alert_changes`. Upgrading an R2 alert to R4 therefore keeps the original R2 priority decision for the priority evaluation.
 - **Status.** `pending` → `reviewed` or `dismissed`. Every alert stays in the queue regardless of priority.
 
 ### Detection engine structure
@@ -142,9 +143,10 @@ Flags add evidence to an alert without raising alerts or changing scores: **Outs
 
 | Table | Columns |
 |---|---|
-| `events` | `event_id` (PK), `account_id`, `account_known`, `timestamp`, `result`, `source`, `received_at`, `detection_status` (`done` or `error`) |
+| `events` | `event_id` (PK), `account_id`, `account_known`, `timestamp`, `result`, `source`, `received_at`, `detection_status` (`pending`, `done` or `error`) |
 | `alerts` | `alert_id` (PK), `rule_id`, `key_type` (`account` or `source`), `key_value`, `window_start`, `window_end`, `explanation`, `base_priority`, `priority`, `priority_reason`, `context_flags` (JSON), `status`, `created_at`, `updated_at` |
 | `alert_events` | `alert_id`, `event_id` (links each alert to its supporting events) |
+| `alert_changes` | `change_id` (PK), `alert_id`, `rule_id`, `priority`, `priority_reason`, `changed_at` (one row each time an alert is created or upgraded) |
 | `reviews` | `review_id` (PK), `alert_id`, `reviewer_id`, `decision` (`reviewed` or `dismissed`), `note`, `reviewed_at` |
 | `dashboard_users` | `id`, `username` (unique), `password_hash`, `role` (`admin` or `employee`), `created_at` |
 
@@ -169,7 +171,7 @@ Indexes on `events (account_id, timestamp)` and `events (source, timestamp)` kee
 | **Stored XSS through usernames** | For unknown accounts, `account_id` is whatever the attacker typed, and it is shown to the administrator in the queue, explanation and timeline. | Jinja autoescaping stays on. Event-derived text is never passed through `\|safe` or `Markup`. Explanations are stored as plain text. Chart data goes to JavaScript with `\|tojson` and is never inserted with `innerHTML`. The API limits `account_id` to 64 characters with no control characters. | An event with `account_id` set to `<script>alert(1)</script>` shows as plain text in the queue, detail and timeline. |
 | **Cross-site request forgery** | Saving a review, signing in, registering and signing out all change state using cookies. | Flask-WTF `CSRFProtect` on both apps (a small addition to the stack). `/api/events` is exempt because it uses the bearer token, not cookies. | A review POST without a CSRF token gets `400` and stores nothing. |
 | **Session cookies colliding or leaking** | Both apps run on `localhost`. Browsers do not separate cookies by port, so two cookies named `session` overwrite each other. | `SESSION_COOKIE_NAME` is `portal_session` and `monitor_session`. Cookies are `Secure`, `HttpOnly` and `SameSite=Lax`, and the Flask-Login remember cookie gets the same flags. | Signing in to both apps in one browser keeps both sessions; the cookie flags appear in the response headers. |
-| **Spoofed source address** | `source` comes from `X-Forwarded-For`. An attacker who reaches Flask directly can fake it and slip past R2 and R4. | Flask binds to `127.0.0.1` only. `ProxyFix(x_for=1)` trusts exactly one proxy. Caddy ignores client-supplied `X-Forwarded-For` values. See [deployment](deployment.md). | A request through Caddy with a forged `X-Forwarded-For` header is stored with the real address. |
+| **Spoofed source address** | `source` comes from `X-Forwarded-For`. Binding to `127.0.0.1` keeps other machines out, but any program on the same machine can still call Flask directly, skip TLS and fake the header to slip past R2 and R4. | Flask binds to `127.0.0.1` only. Caddy adds a secret `X-LoginLens-Proxy` header to every request it forwards, and both apps reject any request without it before `ProxyFix(x_for=1)` reads the client address. Caddy ignores client-supplied `X-Forwarded-For` values. See [deployment](deployment.md). | A request straight to `127.0.0.1:5002` without the header gets `403`; a request through Caddy with a forged `X-Forwarded-For` header is stored with the real address. |
 | **Malformed or oversized events** | A bad payload could break rules or the dashboard. | Strict field validation (see [event format](event-format.md#validation)), unknown fields rejected, request body limited to 4 KB with `MAX_CONTENT_LENGTH`. | Each invalid field gets `400` and nothing is stored. |
 | **Guessing the admin password** | The dashboard sign-in is as exposed as the portal's. | Argon2id hashes and Flask-Limiter on the dashboard sign-in as well. | Too many dashboard sign-in attempts get `429`. |
 | **Leaked service token** | Anyone holding the token can post any event. The replay script relies on this on purpose. | Long random token (`secrets.token_urlsafe(32)`) kept in `.env` only, a different value per environment, replaced if exposed. | `.env` is git-ignored; the repository contains no token. |
@@ -181,12 +183,14 @@ Indexes on `events (account_id, timestamp)` and `events (source, timestamp)` kee
 | Monitoring app down, wrong token or certificate check fails | The sign-in still completes for the employee. Sending uses a 3-second timeout. The event stays `pending` with `retry_count` and `last_error`. |
 | Event rejected with `400` | The outbox marks it `rejected` so it isn't retried forever. It stays visible with the error. |
 | Retrying pending events | After each new event is sent, the portal also retries up to 20 of the oldest `pending` events. `flask outbox status` shows pending and rejected counts with the last error; `flask outbox retry` retries all pending events. |
-| A rule raises an error | Store first, then detect. The event is already committed, the API still returns `201`, and the event is marked `detection_status = error` and logged with its `event_id`. `flask detection rerun --errors` runs detection again for those events. |
+| A rule raises an error | Store first, then detect. The event is committed with `detection_status = pending`, the API still returns `201`, and the event is marked `error` and logged with its `event_id`. |
+| The app stops between storing and detecting | The event stays `pending`. If the portal resends it, the duplicate gets `200` and is not detected twice, but it is not lost either: the rerun below picks it up. |
+| Rerunning detection | `flask detection rerun` runs detection for every `pending` or `error` event in timestamp order. The monitoring app also runs it automatically each time it starts, so no stored event is permanently skipped. |
 | Events arrive late | Rules use the event `timestamp`, and `received_at` shows the delay. A late event is checked against the window ending at its own timestamp. A pattern that depends on events stored before it arrived can be missed. This is an accepted limitation of the prototype and is noted in the report. |
 
 ## Configuration
 
-All secrets and addresses come from environment variables (see `.env.example`): `SERVICE_TOKEN`, `PORTAL_SECRET_KEY`, `MONITOR_SECRET_KEY`, `MONITOR_API_URL` and `MONITOR_CA_BUNDLE`. Rule thresholds and windows are in `monitor/detection/config.py`. Ports, Caddy setup and the HTTPS demo are in [deployment.md](deployment.md).
+All secrets and addresses come from environment variables (see `.env.example`): `SERVICE_TOKEN`, `PROXY_SECRET`, `PORTAL_SECRET_KEY`, `MONITOR_SECRET_KEY`, `MONITOR_API_URL` and `MONITOR_CA_BUNDLE`. Rule thresholds and windows are in `monitor/detection/config.py`. Ports, Caddy setup and the HTTPS demo are in [deployment.md](deployment.md).
 
 ## Offline experiment
 
@@ -197,7 +201,7 @@ The Isolation Forest experiment runs separately on saved synthetic data, not ins
 - **Split.** Complete scenarios are split into training, validation and test sets. Isolation Forest trains on normal windows from the training set. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
 - **Results.** Precision, recall, false alerts and missed detections are reported for R1 to R3 (the supervisor's evaluation question), for R1 to R5, and for Isolation Forest.
 
-The context-aware priority is evaluated separately: the original and the adjusted priority are compared on the same R2 alerts, counting benign alerts moved down and suspicious alerts wrongly moved down.
+The context-aware priority is evaluated separately: the original and the adjusted priority are compared on the same R2 alerts, counting benign alerts moved down and suspicious alerts wrongly moved down. Each R2 decision is read from `alert_changes` as it was made, so an alert later upgraded to R4 still counts, including an R2 alert wrongly lowered before the spray succeeded.
 
 ## Open decisions
 

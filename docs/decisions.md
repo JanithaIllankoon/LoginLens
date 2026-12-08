@@ -26,9 +26,9 @@ Short records of the main architecture decisions: what we chose, what we rejecte
 ## D-04 Detect when each event is stored
 
 - **Context.** The administrator should see an alert as soon as the pattern is complete, and the demo must show the full flow in one run.
-- **Decision.** After an event is committed, the API runs the rules for that event's account and source. Store first, then detect: a rule error never loses the event.
+- **Decision.** After an event is committed, the API runs the rules for that event's account and source. Store first, then detect: the event is saved as `pending` and only marked `done` once detection has run, so a rule error or a crash never loses it.
 - **Rejected.** A scheduled job that scans every few minutes. It needs a scheduler process and delays alerts, which makes the live demo harder to follow.
-- **Consequence.** Each request does a few extra indexed queries. Late events can miss patterns that depend on events stored before they arrived (see the architecture's failure handling).
+- **Consequence.** Each request does a few extra indexed queries. A rerun command, also run at start-up, finishes detection for any event left `pending` or `error`. Late events can miss patterns that depend on events stored before they arrived (see the architecture's failure handling).
 
 ## D-05 Rules as a plain Python module
 
@@ -49,7 +49,7 @@ Short records of the main architecture decisions: what we chose, what we rejecte
 - **Context.** We need real certificate checking between the apps, not `verify=False`, and an encryption demo the supervisor can see.
 - **Decision.** Caddy as a reverse proxy with its local certificate authority. The portal verifies against Caddy's root certificate.
 - **Rejected.** Flask's `ssl_context="adhoc"`, which gives self-signed certificates the portal can't verify, and real public certificates, which need a domain and internet access.
-- **Consequence.** One extra process to run, and the Caddy-to-Flask hop is plain HTTP on loopback, which we show and explain in the demo.
+- **Consequence.** One extra process to run, and the Caddy-to-Flask hop is plain HTTP on loopback, which we show and explain in the demo. Loopback only keeps other machines out, so Caddy also sends a shared secret header that both apps require.
 
 ## D-08 Context flags instead of more rules
 
