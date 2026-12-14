@@ -93,8 +93,8 @@ The first name in each row leads the role; anyone after it helps. Blank rows are
 | Development role | Members |
 |---|---|
 | Frontend Developer | Janitha |
-| Backend Developer (Portal and Accounts) | |
-| Backend Developer (API, Security and DevOps) | |
+| Backend Developer (Portal and Accounts) | Eran, Dulmi |
+| Backend Developer (API, Security and DevOps) | Dulmi, Eran |
 | Backend Developer (Detection Engine) | Janitha |
 | ML Engineer | Sasmitha, Janitha |
 
