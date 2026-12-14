@@ -67,7 +67,7 @@ flowchart LR
 | Document | Contents |
 |---|---|
 | [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) and [use case](docs/diagrams/use-case-diagram.png) diagrams) |
-| [Team roles](docs/team-roles.md) | Project roles, development roles (frontend, backend, ML), backups and who signs off each deliverable |
+| [Team roles](docs/team-roles.md) ([Word version](docs/LoginLens%20Team%20Roles.docx)) | Members, project roles, development roles (frontend, backend, ML), team capability alignment and who signs off each deliverable |
 | [Detection rules](docs/detection-rules.md) | R1–R3, future rules and flags, and the ideas we considered |
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |

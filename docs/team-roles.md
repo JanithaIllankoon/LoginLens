@@ -2,7 +2,7 @@
 
 Group 9 has five members. The work is split into **project roles**, which keep the project running, and **development roles**, which build the system, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). A role can have two or three people; the first name listed leads it and the others help. Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
 
-The members are listed below, and [who does what](#who-does-what) shows the roles filled so far. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+The members are listed below, and [who does what](#who-does-what) shows the roles filled so far. A Word version for the proposal and the Project Management Reports is [LoginLens Team Roles.docx](LoginLens%20Team%20Roles.docx); when roles change, update both. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
 
 ## Team members
 
