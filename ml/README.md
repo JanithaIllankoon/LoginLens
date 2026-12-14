@@ -6,6 +6,6 @@ One standalone Python script (no notebook required) that groups events into five
 
 The data is the independent RBA Login Dataset, split by date ([docs/datasets.md](../docs/datasets.md)). The script reports precision, recall, false alerts, missed detections and a paired table of where the methods agree and disagree. It is not used by the live dashboard and never blocks a sign-in.
 
-The method is defined in the [Evaluation Plan](../docs/LoginLens%20Evaluation%20Plan.docx). Outputs in `ml/output/` are git-ignored and handed over through the evidence archive (see the [README](../README.md#evidence-archive)).
+The method is defined in the [Evaluation Plan](../docs/LoginLens%20Evaluation%20Plan.docx) and explained step by step in the [Machine Learning Evaluation](../docs/LoginLens%20Machine%20Learning%20Evaluation.docx). Outputs in `ml/output/` are git-ignored and handed over through the evidence archive (see the [README](../README.md#evidence-archive)).
 
 Owner: data and ML lead.
