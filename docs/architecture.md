@@ -241,7 +241,7 @@ The Isolation Forest experiment runs separately on saved data, not inside the li
 - **Features.** Per window: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 - **Mapping rules to windows (decision time, agreed 14 December 2026).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
 - **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, inserting the RBA block one event at a time in original order. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
-- **Split.** The RBA block is split by consecutive dates into history, training, validation and test, pending the supervisor's confirmation of this adaptation ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
+- **Split.** The RBA block is split by consecutive dates into history, training, validation and test, the team's adaptation for a continuous log, which the supervisor is told about ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
 - **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest, plus a paired table showing which windows each method flagged.
 
 Ten-minute rolling rule windows and five-minute ML summaries see different context, so the study compares two configured systems on matching outputs. It cannot isolate the algorithms on their own.
@@ -250,7 +250,6 @@ The context-aware priority is evaluated separately, on generated office scenario
 
 ## Open decisions
 
-- Final thresholds, chosen from the agreed candidate grid on validation ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
-- `account_known` in the event format still needs agreement from the portal and monitoring API leads.
+None block implementation ([D-23](decisions.md#d-23-remaining-technical-decisions-settled)). Final threshold values come out of validation by the agreed method ([D-20](decisions.md#d-20-one-frozen-rule-configuration)). The supervisor is asked to confirm that recording internal team testing is covered before the dashboard sessions.
 
-Settled on 14 December 2026: the familiarity criterion, the rule conventions, decision-time scoring, the event format details, R4, R5 and the context flags as future work, and sending events outside sign-in. See the [decision log](meetings.md#team-decisions).
+Settled on 14 December 2026: the familiarity criterion, the rule conventions, decision-time scoring, the event format details, R4, R5 and the context flags as future work, and sending events outside sign-in. Settled on 15 December 2026: `account_known`, schemas, engine and alert formats, versions, CSRF, the archive and milestone targets. See the [decision log](meetings.md#team-decisions).

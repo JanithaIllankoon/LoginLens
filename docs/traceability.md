@@ -58,7 +58,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 |---|---|---|---|---|---|---|
 | S-M1 | Isolation Forest in a Python script, trained on normal synthetic activity | Standalone script in `ml/`, pinned dependencies | Script, saved settings and training row count | Data and ML | Designed | |
 | S-M2 | Features such as failure count, accounts attempted from a source and login frequency, in five-minute windows | Total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts per source window ([Evaluation Plan](LoginLens%20Evaluation%20Plan.docx)) | Feature table in the report | Data and ML | Designed | |
-| S-M3 | Labelled scenarios split by whole scenario into training, validation and test sets | RBA split by consecutive dates as the adaptation for a continuous log, **pending supervisor confirmation** ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)); generated priority scenarios kept whole | Preparation script, split manifest with dates and row counts, and the integrity checks in S-E6 | Data and ML | Designed | |
+| S-M3 | Labelled scenarios split by whole scenario into training, validation and test sets | RBA split by consecutive dates as the adaptation for a continuous log, the team proceeds and tells the supervisor (D-23) ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)); generated priority scenarios kept whole | Preparation script, split manifest with dates and row counts, and the integrity checks in S-E6 | Data and ML | Designed | |
 | S-M4 | Score both methods on the same windows: precision, recall, false alerts, missed detections; discuss a disagreement | Same detection engine run inside the evaluation script, decision-time mapping | Results tables for R1–R3 and Isolation Forest (R1–R5 if built), paired agreement table, and a walked-through disagreement or the statement that none occurred | Data and ML | Designed | |
 
 ## Evaluation and delivery
@@ -72,7 +72,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 | S-E5 | Fix the familiarity criterion before testing | [D-14](decisions.md#d-14-familiarity-criterion), agreed 14 December 2026 | Criterion and date in the [decision log](meetings.md#team-decisions), the same in the Evaluation Plan, FR19, OD2 and DP5 | Detection | Designed | |
 | S-E6 | Dataset integrity: splits kept apart, test set used once | Evaluation Plan §3, [datasets](datasets.md) | RBA checksum; split manifest; checks that the date splits do not overlap, event IDs are unique and both classes are present; file hashes recorded at the freeze | Data and ML | Designed | |
 | S-E7 | Improve one part of the dashboard and repeat the task with a comparable example | Evaluation Plan §4 | Description of the change and the repeat results with a comparable case | Dashboard | Designed | |
-| S-E8 | Evidence handed over: frozen scenarios, settings, raw outputs and final tables | Evidence archive (location to be agreed) | Archive link in the README | Data and ML | Designed | |
+| S-E8 | Evidence handed over: frozen scenarios, settings, raw outputs and final tables | Evidence archive: *LoginLens Evidence* folder in the Group 9 MS Teams Files (D-23) | Archive link in the README | Data and ML | Designed | |
 | S-E9 | In the viva, each member explains one implementation decision and shows their component working with the rest | Phase 5 of the Implementation Plan | Per-member decision and integration check, listed in the report | All | Designed | |
 
 ## Team-added Must requirements

@@ -124,7 +124,7 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Status.** Permitted by the supervisor verbally. The date, the exact wording and its scope are still to be recorded in the [meetings log](meetings.md).
 - **Context.** The evaluation needs labelled login data. The plan assumed we would generate all of it.
 - **Decision.** The supervisor allowed either a public dataset (for example from Kaggle) or data we create ourselves. A public dataset is used only if each event can be mapped to the six event fields, each event or window has a normal or suspicious label, its licence allows this use, and it holds no real personal data. Otherwise, or to fill missing case families, we generate our own.
-- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Test data stays unseen until the single test run. For a continuous log with no scenarios, such as RBA, that means a date split instead of a whole-scenario split ([D-19](#d-19-rba-is-the-main-evaluation-dataset)), which needs the supervisor's confirmation. This permission is about test data. The dashboard task is covered by [D-18](#d-18-dashboard-testers-are-team-members).
+- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Test data stays unseen until the single test run. For a continuous log with no scenarios, such as RBA, that means a date split instead of a whole-scenario split ([D-19](#d-19-rba-is-the-main-evaluation-dataset)), which the team proceeds with and tells the supervisor about. This permission is about test data. The dashboard task is covered by [D-18](#d-18-dashboard-testers-are-team-members).
 
 ## D-18 Dashboard testers are team members
 
@@ -137,11 +137,11 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 
 ## D-19 RBA is the main evaluation dataset
 
-- **Status.** Agreed by Group 9 on 14 December 2026. The supervisor still needs to confirm the date split below.
+- **Status.** Agreed by Group 9 on 14 December 2026. The team proceeds with the date split below and tells the supervisor; if whole-scenario testing is still required, the small benchmark described below is added ([D-23](#d-23-remaining-technical-decisions-settled)).
 - **Context.** The plan was to generate about 350 scenarios ourselves. Data we design ourselves invites the question of whether the attacks were made easy for our rules. The RBA Login Dataset (Wiefling et al., 2022) is independent, labelled and maps to our event format ([datasets](datasets.md)).
 - **Decision.** The rules-versus-Isolation Forest comparison uses the first 12 weeks of RBA, split by date into history, training, validation and test. Made-up data is used only for the R2 priority experiment, because RBA has no shared office (none of 161 R2 cases in eight weeks had all accounts familiar), and for test and demo fixtures, which are never scored.
 - **Rejected.** Generating all evaluation data. Rejected because independent data makes the comparison more credible.
-- **Split.** The supervisor's method splits complete scenarios so events from one scenario stay together. RBA is one continuous log with no scenario identifier, so it is split by consecutive dates. Each five-minute source window belongs to one period, and a rule may use earlier events across the boundary as it would in live monitoring. Sources and accounts recur across periods, so this measures performance on later activity in the same service, not on unseen users or independent incidents. We ask the supervisor to confirm this as the adaptation for a continuous log. If whole-scenario testing is still required, we add a separate small benchmark of unseen generated scenarios, scored for both methods on its own, with development fixtures kept out of it.
+- **Split.** The supervisor's method splits complete scenarios so events from one scenario stay together. RBA is one continuous log with no scenario identifier, so it is split by consecutive dates. Each five-minute source window belongs to one period, and a rule may use earlier events across the boundary as it would in live monitoring. Sources and accounts recur across periods, so this measures performance on later activity in the same service, not on unseen users or independent incidents. We tell the supervisor this is our adaptation for a continuous log. If whole-scenario testing is still required, we add a separate small benchmark of unseen generated scenarios, scored for both methods on its own, with development fixtures kept out of it.
 - **Consequence.** The results inherit RBA's character: a high failure rate on ordinary addresses, address-level labels, very few takeovers and no verified shared offices. Unknown accounts, `rate_limited` attempts and time-of-day effects are not evaluated on RBA and are reported as limitations.
 
 ## D-20 One frozen rule configuration
@@ -166,4 +166,29 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** The prototype delivers only R1–R3, the R2 priority, the dashboard and the offline Isolation Forest comparison. R4, R5 and the four context flags move to Future Implementations, each with how it would improve LoginLens. Their designs stay in [detection-rules.md](detection-rules.md#future-rules-and-flags-not-in-the-prototype).
 - **Rejected.** Keeping them optional. It leaves the promised deliverables unclear.
 - **Consequence.** Every requirement in the specification is something the team commits to build and demonstrate. `account_known` stays in the event format, because the R2 priority needs it (an unknown account is never familiar). If time is left after Week 9, the team may add R5 or the Unknown account flag as a clearly labelled extra, without changing the assessed results.
+
+## D-23 Remaining technical decisions settled
+
+- **Status.** Decided by the Technical Lead on 15 December 2026, within the supervisor's recommended stack. Shared with the team at the next meeting.
+- **Context.** Several items were still marked open or drafted. None needed the supervisor to decide, and leaving them open would hold up Phase 0.
+- **Decisions.**
+  - **`account_known` stays in the event format.** The portal already knows whether the username exists, and the monitoring app needs it so an unknown account is never treated as familiar in the R2 priority.
+  - **Database schemas.** The tables in the [architecture data model](architecture.md#data-model) are version 1 of `portal.db` and `monitor.db`. Changes go through a pull request reviewed by the developers on both sides.
+  - **Detection engine interface.** `run(event, conn)` returns a list of findings, as drafted (DP7). The live API and the evaluation script call the same function.
+  - **Alert record and explanation format.** The `alerts` table and the one-sentence explanation templates in [detection-rules.md](detection-rules.md) are the format the dashboard reads (DP8).
+  - **Scenario file format.** CSV with the six event fields plus `label`, `family`, `group_id`, `history_only` and `split`, as in [scenarios/README.md](../scenarios/README.md) (DP9).
+  - **Versions.** Python 3.12 on every machine (the requirements allow 3.11 or later), Flask 3, Caddy 2, scikit-learn 1.x; exact versions pinned in each `requirements.txt` in Week 1. The demo runs on one team laptop with Windows 11, set up by the Technical Lead; every member can run the stack on their own machine.
+  - **CSRF protection.** Flask-WTF `CSRFProtect`, the standard extension for Flask forms. The supervisor is told at the next meeting; it does not need approval.
+  - **RBA date split.** The team proceeds with the date split ([D-19](#d-19-rba-is-the-main-evaluation-dataset)), the usual method for a time-ordered log, and tells the supervisor. If the supervisor still wants whole-scenario testing, the small unseen-scenario benchmark is added; nothing else changes.
+  - **Evidence archive.** A folder named *LoginLens Evidence* in the Files of the Group 9 MS Teams channel, as the unit asks groups to keep their work in Teams.
+  - **Milestone targets.** By the end of Weeks 3, 6, 8 and 10, matching the milestones in the [README](../README.md#milestones). The Project Manager adds calendar dates.
+- **Still needing the supervisor (not blocking).** Confirmation that recording internal team testing is covered by the unit's arrangements ([D-18](#d-18-dashboard-testers-are-team-members)), needed before the dashboard sessions in Weeks 7 to 8; and the date and wording of the dataset permission ([D-17](#d-17-test-data-public-datasets-or-our-own)), which is a record, not a decision.
+- **Consequence.** Implementation can start without waiting on any decision. Final threshold values are not a decision: they come out of validation by the agreed method ([D-20](#d-20-one-frozen-rule-configuration)).
+
+## D-24 Future implementations trimmed
+
+- **Status.** Decided by the Technical Lead on 15 December 2026. Amends [D-22](#d-22-r4-r5-and-context-flags-become-future-work).
+- **Context.** The Future Implementations list had grown to 17 entries, several of them small or overlapping.
+- **Decision.** Keep eight, grouped by theme: R4, R5, context flags (one entry for all four), device and location signals, live ML scoring, alert notifications, validation on real organisational data, and production readiness (admin multi-factor sign-in, server database and job queue, token rotation or mutual TLS, backups and monitoring). Summary charts and re-checking late events are dropped.
+- **Consequence.** The future work section reads as a short, credible roadmap.
 

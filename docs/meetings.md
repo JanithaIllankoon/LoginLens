@@ -18,16 +18,16 @@ Only list a meeting as **held** once its minutes or summary confirm it took plac
 
 From the project audit of 14 December 2026. Record the outcome and date of each one below once settled.
 
-Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard, the evaluation dataset, the frozen rule configuration and causal replay. Still open:
+Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard, the evaluation dataset, the frozen rule configuration and causal replay. Settled on 15 December 2026: `account_known`, schemas, engine and alert formats, versions, CSRF, the RBA date split, the evidence archive and milestone targets ([D-23](decisions.md#d-23-remaining-technical-decisions-settled)).
 
-1. Who takes each project role and development role ([team-roles.md](team-roles.md#who-does-what)).
-2. A calendar date for the first event transfer.
-3. `account_known` in the event format, confirmed by the portal and monitoring API leads.
-4. **Date split for RBA.** Ask the supervisor to confirm chronological separation as the adaptation for a continuous log, in place of whole-scenario splits ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)), or whether a small unseen scenario benchmark is also needed.
-5. **Dataset permission record.** Record the date, wording and scope of the supervisor's permission to use public or our own data ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)).
-6. **Rule settings.** Show one table of default thresholds, the permitted validation candidates and that the frozen values drive the live rules, tests and priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
-7. **Training data profile.** Show the training-window table in [datasets.md](datasets.md) and one identical-feature example, and explain that the experiment measures agreement with dataset labels and may find little extra value from the model.
-8. **Dashboard testing.** Confirm that recording internal team testing (time, assistance, errors, completion) is covered by the unit's arrangements ([D-18](decisions.md#d-18-dashboard-testers-are-team-members)).
+Nothing below blocks implementation. These are to tell the supervisor, show them, or get a confirmation:
+
+1. **Team leads.** Who takes the Security, Quality and Testing, and Documentation and Presentation lead roles ([team-roles.md](team-roles.md#who-does-what)). A team item.
+2. **Tell the supervisor:** the team uses Flask-WTF for CSRF protection, and proceeds with the date split for RBA ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)); if whole-scenario testing is still wanted, a small unseen-scenario benchmark is added.
+3. **Dataset permission record.** Record the date, wording and scope of the supervisor's permission to use public or our own data ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)).
+4. **Rule settings.** Show one table of default thresholds, the permitted validation candidates and that the frozen values drive the live rules, tests and priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
+5. **Training data profile.** Show the training-window table in [datasets.md](datasets.md) and one identical-feature example, and explain that the experiment measures agreement with dataset labels and may find little extra value from the model.
+6. **Dashboard testing.** Confirm, before the Week 7 to 8 sessions, that recording internal team testing (time, assistance, errors, completion) is covered by the unit's arrangements ([D-18](decisions.md#d-18-dashboard-testers-are-team-members)).
 
 Bring: the two demo scenarios (`demo-scenarios.csv` in the audit folder, demonstration only), the event JSON from [event-format.md](event-format.md), the [architecture diagram](diagrams/architecture-diagram.png) and the [dashboard wireframes](diagrams/dashboard-wireframes.png).
 
@@ -44,17 +44,19 @@ One row per agreed decision, newest last. Link to the decision record where ther
 | 14 December 2026 | Event format: UUID v4, usernames trimmed and lowercased, timestamps in whole seconds | Group 9 | [Event format](event-format.md) |
 | 14 December 2026 | Sign-in only writes the outbox; a separate sender delivers events | Group 9 | [D-12](decisions.md#d-12-sign-in-never-waits-for-delivery) |
 | 14 December 2026 | Dashboard testers are team members who did not build the dashboard or prepare the cases; no outside participants; recording to be confirmed with the supervisor | Group 9 | [D-18](decisions.md#d-18-dashboard-testers-are-team-members) |
-| 14 December 2026 | RBA is the main evaluation dataset, split by date (supervisor to confirm); made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
+| 14 December 2026 | RBA is the main evaluation dataset, split by date (supervisor told, D-23); made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
 | 14 December 2026 | R4, R5 and the context flags move to future work; the prototype delivers R1–R3, the R2 priority, the dashboard and the offline comparison | Group 9 | [D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work) |
 | 14 December 2026 | Thresholds 5/4/3 are defaults; validation picks from a fixed grid; one frozen configuration used everywhere | Group 9 | [D-20](decisions.md#d-20-one-frozen-rule-configuration) |
 | 14 December 2026 | Offline replay inserts events one at a time in original order; trigger convention | Group 9 | [D-21](decisions.md#d-21-causal-offline-replay) |
+| 15 December 2026 | Remaining technical decisions settled: account_known kept, schemas and formats, Python 3.12, Flask-WTF, date split, archive in MS Teams, milestone targets | Technical Lead | [D-23](decisions.md#d-23-remaining-technical-decisions-settled) |
+| 15 December 2026 | Future implementations trimmed to eight | Technical Lead | [D-24](decisions.md#d-24-future-implementations-trimmed) |
 | To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
 
 ## Milestone record
 
 | Milestone | Target date | Actual date | Evidence |
 |---|---|---|---|
-| First authenticated event transfer (portal attempt → outbox → monitor row) | To be agreed | | |
-| R1–R3 raise explained alerts and a review is saved | To be agreed | | |
-| Settings frozen before the held-out test | To be agreed | | |
-| Full one-run demo rehearsed | To be agreed | | |
+| First authenticated event transfer (portal attempt → outbox → monitor row) | End of Week 3 | | |
+| R1–R3 raise explained alerts and a review is saved | End of Week 6 | | |
+| Settings frozen before the held-out test | Week 7 | | |
+| Full one-run demo rehearsed | Week 10 | | |

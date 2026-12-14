@@ -118,18 +118,18 @@ Not available yet. Setup instructions will be written and checked on a second ma
 
 ## Evidence archive
 
-Generated results are git-ignored (`ml/output/`, databases, model files) so they are not committed by accident. They still have to be handed over. The frozen scenarios, split manifest, run settings, raw outputs and final tables will be kept in an agreed shared archive, linked from here. **Archive location: to be agreed.**
+Generated results are git-ignored (`ml/output/`, databases, model files) so they are not committed by accident. They still have to be handed over. The frozen scenarios, split manifest, run settings, raw outputs and final tables will be kept in an agreed shared archive, linked from here. **Archive location:** the *LoginLens Evidence* folder in the Files of the Group 9 MS Teams channel ([D-23](docs/decisions.md#d-23-remaining-technical-decisions-settled)).
 
 ## Milestones
 
-Week numbers follow the supervisor's brief. Calendar dates are added once the team agrees them.
+Week numbers follow the supervisor's brief. Each goal is due by the end of its last week; the Project Manager adds calendar dates.
 
 | Weeks | Goal | Target date |
 |---|---|---|
-| 1–3 | Architecture, event format and ownership agreed. One authenticated event travels from a real portal sign-in to the monitoring database: the attempt, its outbox record and the matching monitor row. | To be agreed |
-| 4–6 | Three rules and R2 priority implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. | To be agreed |
-| 7–8 | Isolation Forest trained. Both methods evaluated once on the held-out RBA fortnight. Priority evaluation run. Dashboard task run with team testers. | To be agreed |
-| 9–10 | Integration issues resolved, report completed, viva rehearsed, working prototype demonstrated. | To be agreed |
+| 1–3 | Architecture, event format and ownership agreed. One authenticated event travels from a real portal sign-in to the monitoring database: the attempt, its outbox record and the matching monitor row. | End of Week 3 |
+| 4–6 | Three rules and R2 priority implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. | End of Week 6 |
+| 7–8 | Isolation Forest trained. Both methods evaluated once on the held-out RBA fortnight. Priority evaluation run. Dashboard task run with team testers. | End of Week 8 |
+| 9–10 | Integration issues resolved, report completed, viva rehearsed, working prototype demonstrated. | End of Week 10 |
 
 ## Team
 
