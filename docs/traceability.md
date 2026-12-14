@@ -5,7 +5,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 - **IDs.** Trace rows use an `S-` prefix (supervisor) or `G-` prefix (Group 9). Implementation tasks in the Implementation Plan keep their own IDs (P1, A2, M1 …), so trace `S-M1` (the model) and task `M1` (the generator) are never confused. The Requirements Specification's Trace column uses these IDs.
 - **Status.** Designed → Built → Tested. Every row is still **Designed**: nothing has been built.
 - **Evidence link.** Filled in with a link to the test, screenshot, file or result once it exists. Empty means no evidence yet.
-- **Owner.** The technical area lead in [team-roles.md](team-roles.md#technical-areas). Names are added once the team confirms them.
+- **Owner.** The part of the system the evidence belongs to. Its developer is in [team-roles.md](team-roles.md#development-roles): Portal is the Portal and Accounts backend developer, Monitoring API the API, Security and DevOps backend developer, Detection the Detection Engine developer, Dashboard the Frontend Developer (with Portal and Accounts for sign-in and roles), and Data and ML the ML Engineer. Names are added once the team confirms them.
 
 ## Employee portal
 

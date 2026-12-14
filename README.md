@@ -67,7 +67,7 @@ flowchart LR
 | Document | Contents |
 |---|---|
 | [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) and [use case](docs/diagrams/use-case-diagram.png) diagrams) |
-| [Team roles](docs/team-roles.md) | Project roles, technical areas, backups and who signs off each deliverable |
+| [Team roles](docs/team-roles.md) | Project roles, development roles (frontend, backend, ML), backups and who signs off each deliverable |
 | [Detection rules](docs/detection-rules.md) | R1–R3, future rules and flags, and the ideas we considered |
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |
@@ -132,15 +132,15 @@ Week numbers follow the supervisor's brief. Calendar dates are added once the te
 
 ## Team
 
-Each member holds one project role and one technical area. Full duties, backups, the suggested pairing and who signs off each deliverable are in [docs/team-roles.md](docs/team-roles.md).
+Each member holds one project role and one development role. Full duties, the split by layer, interface reviewers, backups and who signs off each deliverable are in [docs/team-roles.md](docs/team-roles.md).
 
-| Member | Project role | Technical area | Interface reviewer |
+| Member | Project role | Development role | Builds |
 |---|---|---|---|
-| To be confirmed | Project Manager | Portal (employee portal, sign-in, outbox) | Monitoring API lead |
-| To be confirmed | Technical Lead | Dashboard (alert queue, timeline, review) | Detection lead |
-| To be confirmed | Security Lead | Monitoring API (event API, HTTPS, storage) | Portal lead, Detection lead |
-| To be confirmed | Quality and Testing Lead | Detection (rules, alerts, R2 priority) | Monitoring API lead, Dashboard lead |
-| To be confirmed | Documentation and Presentation Lead | Data and ML (RBA data, Isolation Forest, results) | Detection lead |
+| To be confirmed | Project Manager | Backend Developer (Portal and Accounts) | Portal logic, sign-in, outbox and sender, dashboard sign-in and roles |
+| To be confirmed | Technical Lead | Frontend Developer | Every screen in the portal and the dashboard |
+| To be confirmed | Security Lead | Backend Developer (API, Security and DevOps) | Event API, monitor database, Caddy and HTTPS, GitHub Actions |
+| To be confirmed | Quality and Testing Lead | Backend Developer (Detection Engine) | Rules R1 to R3, alerts, R2 priority, rule tests |
+| To be confirmed | Documentation and Presentation Lead | ML Engineer | RBA data, Isolation Forest, evaluation and results |
 
 The pairing is a suggestion; the team confirms it when names are added.
 
