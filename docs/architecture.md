@@ -28,7 +28,13 @@ Related documents: [detection rules](detection-rules.md) · [event format](event
 
 ## Scope
 
-**Core:** the portal, the monitoring API, rules R1–R3, the R2 context-aware priority, the dashboard and the offline Isolation Forest comparison. **Optional extensions:** R4, R5 and the context flags. They are built only after the core works, and the core design does not depend on them. Where this page describes an extension, it is marked *(optional)*.
+**Delivered:** the portal, the monitoring API, rules R1–R3, the R2 context-aware priority, the dashboard and the offline Isolation Forest comparison. **Future work, not built:** R4, R5 and the context flags ([D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work)). Their designs and how they would improve LoginLens are in [detection-rules.md](detection-rules.md#future-rules-and-flags-not-in-the-prototype).
+
+## Use cases
+
+![LoginLens use case diagram](diagrams/use-case-diagram.png)
+
+Three people use LoginLens: an **employee** signs in to the portal, an **administrator** reviews alerts in the dashboard, and an **operator** (a team member) checks event delivery and runs the offline evaluation. The **outbox sender** is a background process that delivers each login event to the monitoring app. A dashboard user with the employee role can sign in but is refused on every admin page. The editable source is [use-case-diagram.drawio](diagrams/use-case-diagram.drawio).
 
 ## Components
 
@@ -37,7 +43,7 @@ Related documents: [detection rules](detection-rules.md) · [event format](event
 | Employee portal | `portal/` | Test employee registration and sign-in, Argon2id hashing, sessions, rate limiting. Writes one login event per attempt to the outbox. |
 | Outbox sender | `portal/` | A separate process (`flask outbox send --watch`) that delivers pending outbox events to the monitoring API in order. The sign-in request never waits for it. |
 | Monitoring API | `monitor/` | `POST /api/events`. Checks the service token (constant-time) and the fields, stores each `event_id` once, then runs detection. |
-| Detection engine | `monitor/detection/` | Rules R1–R3 (R4, R5 and context flags optional), alert creation and escalation, R2 priority. Plain Python with no Flask imports, so the evaluation script can import it. Which rules run is set in config, so the R1–R3 baseline can run on its own. |
+| Detection engine | `monitor/detection/` | Rules R1–R3, alert creation and escalation, R2 priority. Plain Python with no Flask imports, so the evaluation script can import it. Which rules run is set in config, so the R1–R3 baseline can run on its own. |
 | Admin dashboard | `monitor/` | Admin sign-in, filterable login history, alert queue, evidence timeline, review decisions. |
 | Demo replay | `scenarios/` | Posts development fixtures to the monitoring API in time order, sending only the six event fields. Used for demos and screen work. It is not part of the scored evaluation, and the assessed demo run starts from a real portal sign-in. |
 | Offline evaluation | `ml/` | Replays the prepared RBA data through the detection engine in memory, builds five-minute source windows, trains Isolation Forest on normal training windows and scores both methods. Runs the R2 priority experiment on generated office scenarios. Defined in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). |
@@ -49,7 +55,7 @@ Related documents: [detection rules](detection-rules.md) · [event format](event
 3. The outbox sender posts pending events, oldest first, with the service token. A failed send stays `pending` with a retry count and last error, so delivery failures are visible.
 4. The API checks the token and the fields, then stores the event once per `event_id` with a `received_at` time. A repeat of the same event returns `200` and changes nothing. The same `event_id` with different contents returns `409`.
 5. For a newly stored event, the detection engine runs every enabled rule keyed on that event's account or source, over the window ending at the event's `timestamp`.
-6. If a rule triggers, the engine records the trigger, creates an alert or upgrades the open one (R1 to R3; R2 to R4 if built), stores the explanation, links the supporting events and sets the priority. All of this commits in one transaction together with marking the event `done`.
+6. If a rule triggers, the engine records the trigger, creates an alert or upgrades the open one (R1 to R3), stores the explanation, links the supporting events and sets the priority. All of this commits in one transaction together with marking the event `done`.
 7. The administrator signs in to the dashboard, opens the alert, reads the reason and the evidence timeline, and saves Reviewed or Dismissed with a note. The reviewer, time and note are recorded and shown when the alert is opened again.
 
 ### Sequence, including failure paths
@@ -107,15 +113,13 @@ sequenceDiagram
 
 Full definitions, assumptions, likely false alerts and misses for each rule are in [detection-rules.md](detection-rules.md).
 
-| ID | Rule | Key | Window | Triggers when | Base priority | Scope |
-|---|---|---|---|---|---|---|
-| R1 | Repeated failures | account | 10 min | ≥ 5 unsuccessful attempts | Medium | Core |
-| R2 | Failures across several accounts | source | 10 min | unsuccessful attempts on ≥ 4 distinct accounts | Medium, can be lowered | Core |
-| R3 | Repeated failures, then a success | account | 10 min | ≥ 3 unsuccessful attempts since the last success, then a success | High | Core |
-| R4 | Spray, then an unfamiliar success | source | 10 min | after R2 is met, the source signs in to an account not familiar with it | High, never lowered | Optional |
-| R5 | Success from many sources | account | 10 min | successful sign-ins from ≥ 3 distinct sources | High | Optional |
+| ID | Rule | Key | Window | Triggers when | Base priority |
+|---|---|---|---|---|---|
+| R1 | Repeated failures | account | 10 min | ≥ 5 unsuccessful attempts | Medium |
+| R2 | Failures across several accounts | source | 10 min | unsuccessful attempts on ≥ 4 distinct accounts | Medium, can be lowered |
+| R3 | Repeated failures, then a success | account | 10 min | ≥ 3 unsuccessful attempts since the last success, then a success | High |
 
-R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's optional extensions. Windows and thresholds are starting values, tuned on the validation scenarios and frozen before the held-out test set is used.
+R1 to R3 are set by the supervisor's brief. Thresholds are defaults, chosen from an agreed grid on validation and frozen before the held-out test set is used ([D-20](decisions.md#d-20-one-frozen-rule-configuration)). R4, R5 and the context flags are future work ([D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work)).
 
 ### Rule conventions (agreed 14 December 2026)
 
@@ -131,7 +135,6 @@ R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's optional ext
 - **Escalation, not duplication.** R3 upgrades an open R1 alert for the same account. R3 needs only three unsuccessful attempts, which is below R1's threshold of five, so:
   - three failures then a success raise **one direct R3 alert** with four linked events and no R1 alert;
   - five failures then a success raise **one alert**, created as R1 and upgraded to R3, with all six events linked.
-  - *(optional)* R4 is a possible escalation of an open R2 alert for the same source.
 - **One active alert per chain and episode.** An alert is active while it is Pending and while each new matching event falls within 10 minutes of its last supporting event. New matching events in that time join it. After a longer gap the episode has expired, and the next trigger opens a new alert.
 - **Closed alerts are never changed.** Once an alert is Reviewed or Dismissed, later events never modify it or its evidence. A new trigger opens a new alert.
 - **Exact evidence.** Every alert links exactly the events that met its condition, plus later matching events attached during its episode. Tests assert the exact set of `event_id`s, not just that one link exists.
@@ -160,13 +163,8 @@ After R2 raises an alert, the engine checks each affected account's earlier succ
 - If **every** affected account is familiar, the alert is shown as **Low** with the reason, for example `All 4 accounts signed in successfully from this source on at least 2 days in the past 14 days.`
 - If history is limited or mixed, the priority stays **Medium** and the reason says which accounts were unfamiliar.
 - **Reassessment.** If an unfamiliar or unknown account later joins an open Low R2 alert, the priority returns to Medium with a new reason. The original decision is kept in `r2_decisions`.
-- *(optional)* R4 alerts are never lowered.
 
 The same history can lead to a correct downgrade (benign office typos) or a wrong one (an attacker on a familiar network). The priority evaluation reports both.
-
-### Context flags (optional)
-
-Flags add evidence to an alert without raising alerts or changing scores: **Outside working hours**, **Dormant account**, **Unknown account** and **New source for account**. Definitions are in [detection-rules.md](detection-rules.md#context-flags-optional).
 
 ## Data model
 
@@ -184,7 +182,7 @@ Flags add evidence to an alert without raising alerts or changing scores: **Outs
 | `events` | `event_id` (PK), `account_id`, `account_known`, `timestamp`, `result`, `source`, `received_at`, `detection_status` (`pending`, `done` or `error`). The rowid gives arrival order for ties. |
 | `rule_triggers` | `trigger_id` (PK), `rule_id`, `key_type`, `key_value`, `completing_event_id`, `triggered_at`, `alert_id` (one row every time a rule's condition is met, before alerts are merged) |
 | `trigger_events` | `trigger_id`, `event_id` (the exact events that met the condition for that trigger, kept even when the merged alert's evidence grows later) |
-| `alerts` | `alert_id` (PK), `rule_id`, `key_type` (`account` or `source`), `key_value`, `window_start`, `window_end`, `explanation`, `base_priority`, `priority`, `priority_reason`, `context_flags` (JSON, optional), `status`, `created_at`, `updated_at` |
+| `alerts` | `alert_id` (PK), `rule_id`, `key_type` (`account` or `source`), `key_value`, `window_start`, `window_end`, `explanation`, `base_priority`, `priority`, `priority_reason`, `status`, `created_at`, `updated_at` |
 | `alert_events` | `alert_id`, `event_id` (links each alert to its supporting events; unique pair) |
 | `alert_changes` | `change_id` (PK), `alert_id`, `rule_id`, `priority`, `priority_reason`, `changed_at` (one row each time an alert is created, upgraded or reassessed) |
 | `r2_decisions` | `decision_id` (PK), `alert_id`, `trigger_id`, `is_original` (true for the decision made at creation), `base_priority`, `adjusted_priority`, `priority_reason`, `affected_accounts` (JSON), `evidence_event_ids` (JSON), `history_cutoff` (the R2 window start), `decided_at` |
@@ -242,9 +240,9 @@ The Isolation Forest experiment runs separately on saved data, not inside the li
 - **Labels.** A window is label-positive if at least one event in it is marked Is Attack IP or Is Account Takeover in RBA. Other windows are label-negative. Most positives come from address reputation, not from what each attempt did. The first two weeks are history: used for lookups, never scored. Labels and split are never sent through the API or used as features.
 - **Features.** Per window: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 - **Mapping rules to windows (decision time, agreed 14 December 2026).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
-- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, inserting the RBA block one event at a time in original order. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
+- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, inserting the RBA block one event at a time in original order. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
 - **Split.** The RBA block is split by consecutive dates into history, training, validation and test, pending the supervisor's confirmation of this adaptation ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
-- **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest (and R1–R5 if built), plus a paired table showing which windows each method flagged.
+- **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest, plus a paired table showing which windows each method flagged.
 
 Ten-minute rolling rule windows and five-minute ML summaries see different context, so the study compares two configured systems on matching outputs. It cannot isolate the algorithms on their own.
 
@@ -253,7 +251,6 @@ The context-aware priority is evaluated separately, on generated office scenario
 ## Open decisions
 
 - Final thresholds, chosen from the agreed candidate grid on validation ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
-- *(optional)* Working hours for the Outside working hours flag (currently 07:00 to 19:00 Perth time, Monday to Friday).
 - `account_known` in the event format still needs agreement from the portal and monitoring API leads.
 
-Settled on 14 December 2026: the familiarity criterion, the rule conventions, decision-time scoring, the event format details, optional extensions and sending events outside sign-in. See the [decision log](meetings.md#team-decisions).
+Settled on 14 December 2026: the familiarity criterion, the rule conventions, decision-time scoring, the event format details, R4, R5 and the context flags as future work, and sending events outside sign-in. See the [decision log](meetings.md#team-decisions).

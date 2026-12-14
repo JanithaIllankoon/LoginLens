@@ -1,10 +1,8 @@
 # Detection rules
 
-LoginLens is committed to three rules, R1 to R3, the patterns set in the supervisor's brief. They are the core of the detection work and the baseline for the evaluation.
+LoginLens delivers three rules, R1 to R3, the patterns set in the supervisor's brief. They are the detection work the team promises to build and demonstrate, and the baseline for the evaluation.
 
-R4 and R5 are Group 9's **optional extensions**, each aimed at a pattern the first three cannot see. They are built only once R1–R3, the R2 priority and the dashboard work, and only if the team agrees to bring them into scope. Nothing in the core plan depends on them.
-
-Four more ideas from the team are **context flags** instead of rules. They are also optional. They appear on the alert and its timeline to help the administrator decide, but they never raise an alert on their own and are not part of the detection scoring.
+Group 9 also designed two more rules (R4 and R5) and four context flags. They are **not part of the prototype**: they are recorded as future implementations, with how each would improve LoginLens ([D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work)). Their designs are kept at the end of this page so the work is not lost and can be explained in the viva.
 
 All thresholds below are defaults. Validation may choose only from an agreed grid (R1 from 5, 8 or 10; R2 from 4 or 6; R3 fixed at 3; window fixed at 10 minutes), and the result is the one frozen configuration used live, in tests and in the priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
 
@@ -12,13 +10,11 @@ Alerts describe evidence, not conclusions. An alert says a pattern is consistent
 
 ## Summary
 
-| ID | Rule | Key | Window | Triggers when | Base priority | Origin | Scope |
-|---|---|---|---|---|---|---|---|
-| R1 | Repeated failures | account | 10 min | ≥ 5 unsuccessful attempts | Medium | Supervisor | Core |
-| R2 | Failures across several accounts | source | 10 min | unsuccessful attempts on ≥ 4 distinct accounts | Medium, can be lowered | Supervisor | Core |
-| R3 | Repeated failures, then a success | account | 10 min | ≥ 3 unsuccessful attempts since the last success, then a success | High | Supervisor | Core |
-| R4 | Spray, then an unfamiliar success | source | 10 min | after R2 is met, the same source signs in to an account that is not familiar with it | High, never lowered | Group 9 | Optional |
-| R5 | Success from many sources | account | 10 min | successful sign-ins from ≥ 3 distinct sources | High | Group 9 | Optional |
+| ID | Rule | Key | Window | Triggers when | Base priority |
+|---|---|---|---|---|---|
+| R1 | Repeated failures | account | 10 min | ≥ 5 unsuccessful attempts | Medium |
+| R2 | Failures across several accounts | source | 10 min | unsuccessful attempts on ≥ 4 distinct accounts | Medium, can be lowered |
+| R3 | Repeated failures, then a success | account | 10 min | ≥ 3 unsuccessful attempts since the last success, then a success | High |
 
 Each rule looks for a different pattern:
 
@@ -27,18 +23,15 @@ Each rule looks for a different pattern:
 | Password guessing against one account (brute force) | R1 |
 | One source trying many accounts (password spraying, credential stuffing) | R2 |
 | Repeated failures followed by a success: guessing that may have worked | R3 |
-| *(optional)* A spray followed by a success on an unfamiliar account: a spray that may have worked | R4 |
-| *(optional)* One account signing in from several places, with no failures at all: possibly stolen or shared credentials | R5 |
+
 
 ## How the rules fit together
 
-The core rules form one escalation chain and one independent rule. The optional extensions add a second possible escalation and another independent rule.
+The rules form one escalation chain and one independent rule.
 
 ```
 Account chain:  R1 Repeated failures  ──a success follows──►  R3 Failures, then a success
 Source rule:    R2 Failures across accounts
-  (optional)    R2  ──an unfamiliar success follows──►  R4 Spray, then an unfamiliar success
-  (optional)    R5 Success from many sources
 ```
 
 R3 needs three unsuccessful attempts and R1 needs five, so a short sequence never reaches R1:
@@ -49,7 +42,7 @@ R3 needs three unsuccessful attempts and R1 needs five, so a short sequence neve
 | 5 failures | One R1 alert with 5 linked events. |
 | 5 failures, then a success | **One** alert, created as R1 and upgraded to R3, with all 6 events linked. |
 
-When a chain escalates, the open alert is **upgraded** (rule, priority and explanation change, new events are attached). A second alert is not created, so an R1 that becomes R3 is never counted twice. R4 already depends on R2 being met, so it adds escalation evidence to the R2 alert rather than a separate detection.
+When a chain escalates, the open alert is **upgraded** (rule, priority and explanation change, new events are attached). A second alert is not created, so an R1 that becomes R3 is never counted twice.
 
 ## Common behaviour
 
@@ -62,7 +55,7 @@ These conventions were **agreed on 14 December 2026**. The ML features use the s
 - **Event time, not arrival time.** Rules use the event `timestamp`. The time the monitor received the event is stored separately as `received_at`, so late deliveries from the portal outbox are visible.
 - **One active alert per chain and episode.** While an alert for the same chain and key is Pending, and the new event falls within 10 minutes of its last supporting event, the event is attached to that alert. After a longer gap, the next trigger opens a new alert.
 - **Closed alerts stay closed.** A Reviewed or Dismissed alert is never changed by later events. A new trigger opens a new alert.
-- **Every alert stores** its rule, key, window start and end, an explanation sentence, its priority and the reason for it, any context flags, and links to exactly the events that met its condition plus those attached during its episode.
+- **Every alert stores** its rule, key, window start and end, an explanation sentence, its priority and the reason for it, and links to exactly the events that met its condition plus those attached during its episode.
 - **Every trigger and change is recorded.** Each time a rule's condition is met it is written to `rule_triggers`, and each time an alert is created or upgraded its rule, priority and reason are added to `alert_changes`, so an upgrade never erases the earlier decision.
 
 Every rule is tested with a case one below the threshold, exactly at it, just outside the window, with tied timestamps, and (for R3) with a success in between. Tests also cover an episode that spans two five-minute buckets, and run at both the defaults and the frozen values.
@@ -93,7 +86,7 @@ Every rule is tested with a case one below the threshold, exactly at it, just ou
 | Likely false alert | Several employees on the same office network mistyping at the start of the day. The context-aware priority handles this case (see the architecture). |
 | Likely miss | An attacker who rotates sources so that each one stays below four accounts. |
 | Explanation | `Failed sign-ins on 5 accounts from 203.0.113.25 between 09:01 and 09:07, 2 of them unknown accounts.` |
-| Priority | Medium. Lowered to Low only when every affected account is known and familiar with the source (see the [architecture](architecture.md#context-aware-priority-r2) for the agreed familiarity criterion). Returns to Medium if an unfamiliar account joins while it is open. *(optional)* Upgraded to R4 if an unfamiliar success follows. |
+| Priority | Medium. Lowered to Low only when every affected account is known and familiar with the source (see the [architecture](architecture.md#context-aware-priority-r2) for the agreed familiarity criterion). Returns to Medium if an unfamiliar account joins while it is open. |
 
 ## R3 Repeated failures, then a success
 
@@ -110,56 +103,49 @@ Every rule is tested with a case one below the threshold, exactly at it, just ou
 | Explanation | `4 failed sign-ins for emp-0042, then a successful sign-in at 03:17 from 198.51.100.7.` |
 | Priority | High. |
 
-## R4 Spray, then an unfamiliar success (Group 9, optional)
+## Future rules and flags (not in the prototype)
 
-Optional extension. Built only if the team brings it into scope after the core works.
+These were designed by Group 9 but moved to future work on 14 December 2026, so the prototype promises only what the team can build, test and show by Week 10 ([D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work)). Each is listed in the Requirements Specification's Future Implementations with how it would improve LoginLens.
+
+### R4 Spray, then an unfamiliar success
 
 | | |
 |---|---|
-| Detects | A password spray that may have worked: one source fails across many accounts, then signs in to an account it has no history with. |
-| Key, window | `source`, 10 minutes. |
-| Triggers | The R2 condition is met for the source, and **after that point**, within the same window, the source signs in successfully to an account that is **not familiar** with that source. A success before the spray reaches the R2 threshold does not count. |
-| Why it could help | In a spray each account is usually tried only once or twice, so R1 and R3, which count failures per account, never fire. R2 shows the spray but not whether it succeeded. R4 adds that evidence to the open R2 alert as a possible escalation. The successful account is not required to have failed first, because in a real spray the account that falls usually succeeds on its first attempt. |
-| Why familiarity is used | On an office network successful sign-ins happen all the time. Only a success on an account that does not normally sign in from that source is suspicious. This reuses the familiarity check built for the context-aware priority. |
-| Assumes | An attacker's source has no history of successful sign-ins for the account it breaks into. |
+| Would detect | A password spray that may have worked: one source fails across many accounts, then signs in to an account it has no history with. |
+| Design | The R2 condition is met for the source, and **after that point**, within 10 minutes, the source signs in successfully to an account that is **not familiar** with that source. The open R2 alert is upgraded to High and never lowered. |
+| How it would improve LoginLens | R2 shows that a spray happened but not whether it succeeded, and R1 and R3 never fire on a spray because each account is tried only once or twice. R4 would tell the administrator which sprays need urgent action, without a second alert. It reuses the familiarity check already built for the R2 priority. |
+| Example explanation | `Possible successful spray: failed sign-ins on 6 accounts from 203.0.113.25, then a successful sign-in to emp-0117 at 09:08. emp-0117 has no earlier successful sign-ins from this source.` |
 | Likely false alert | A new employee's first sign-in from the office during a burst of other people's typing mistakes. |
-| Likely miss | An attacker who sprays from one source and signs in from another. |
-| Explanation | `Possible successful spray: failed sign-ins on 6 accounts from 203.0.113.25, then a successful sign-in to emp-0117 at 09:08. emp-0117 has no earlier successful sign-ins from this source.` The wording says "possible" because R4 cannot tell an attacker from a legitimate new user on the same network. |
-| Priority | High. Never lowered by the context-aware priority. |
+| Why not now | It needs evaluation data with real shared-office history. RBA has none, so it could only be tested on made-up scenarios. |
 
-## R5 Success from many sources (Group 9, optional)
+### R5 Success from many sources
 
-Based on Sasmitha's proposal. Optional extension, built only if the team brings it into scope after the core works.
+Based on Sasmitha's proposal.
 
 | | |
 |---|---|
-| Detects | One account in use from several places at once, which is consistent with stolen or shared credentials. |
-| Key, window | `account_id`, 10 minutes. |
-| Triggers | Successful sign-ins to the account from 3 or more distinct sources. |
-| Why it could help | It is the only rule that needs no failed attempts. An attacker with a working password never trips R1 to R4. |
-| Why these values | Two sources in ten minutes is normal, for example moving from Wi-Fi to mobile data. Three or more is unusual for one person. |
-| Assumes | One employee uses one or two networks at a time. |
+| Would detect | One account signing in successfully from 3 or more distinct sources within 10 minutes, which is consistent with stolen or shared credentials. |
+| How it would improve LoginLens | It is the only rule that needs no failed attempts. An attacker who already has the password never trips R1 to R3, so R5 would close the biggest gap in the current rules. |
+| Example explanation | `emp-0042 signed in successfully from 3 sources (198.51.100.7, 203.0.113.80, 192.0.2.14) between 14:02 and 14:09.` |
 | Likely false alert | A VPN that reconnects through different exit addresses. |
-| Likely miss | An attacker who signs in from the same network as the employee, or who uses the account hours later. |
-| Explanation | `emp-0042 signed in successfully from 3 sources (198.51.100.7, 203.0.113.80, 192.0.2.14) between 14:02 and 14:09.` |
-| Priority | High. |
+| Why not now | It adds a rule, its tests, its explanation and its own evaluation results. It is the cheapest future rule to add if time allows. |
 
-## Context flags (optional)
+### Context flags
 
-Context flags are an optional extension. They are worked out when an alert is created or updated, from data already in `monitor.db`, and shown next to the explanation and on the timeline. A flag on its own never creates an alert, so a scenario that only sets a flag (for example, a dormant account signing in once) is expected to produce **no alert**.
+Flags would add evidence to an alert without raising alerts on their own.
 
-| Flag | Shown when | Origin |
-|---|---|---|
-| Outside working hours | A supporting event falls outside 07:00 to 19:00 Australia/Perth time, Monday to Friday. Timestamps are stored in UTC and converted before the check. | Dulmi |
-| Dormant account | A known account that has an earlier successful sign-in, but none in the 30 days before the alert. A known account with no successful sign-in at all is "no history", not dormant. | Sasmitha |
-| Unknown account | An affected account does not exist in the portal (`account_known` is `false`). Unknown accounts have no history by definition. | Sasmitha |
-| New source for account | The account has no earlier successful sign-in from the source. Network-level version of Dulmi's unrecognised-device idea. | Dulmi, adapted |
+| Flag | Shown when | How it would improve LoginLens | Origin |
+|---|---|---|---|
+| Unknown account | An affected account does not exist in the portal (`account_known` is `false`). | Shows at a glance that an attacker is working through a username list (credential stuffing). Uses the `account_known` field events already carry. | Sasmitha |
+| New source for account | The account has no earlier successful sign-in from the source. | Marks a success from somewhere the account has never been, which makes an R3 alert easier to judge. A network-level version of Dulmi's unrecognised-device idea. | Dulmi, adapted |
+| Dormant account | A known account with an earlier success but none in the 30 days before the alert. | Highlights a forgotten or unused account suddenly in use, a common sign of takeover. | Sasmitha |
+| Outside working hours | A supporting event falls outside agreed working hours (for example 07:00 to 19:00 Perth time, Monday to Friday). | Helps the administrator decide what to look at first, for example activity at 3 am on a Sunday. Needs agreed working hours and data with reliable time zones. | Dulmi |
 
 ## Ideas considered but not used as rules
 
 | Idea | Decision | Reason |
 |---|---|---|
-| Login from an unrecognised device | Kept as the **New source for account** flag | The event format has no device data, and invented device fingerprints in synthetic data would not show anything meaningful. The source address gives the same "never seen before" signal. |
-| Login outside working hours | Kept as a flag | Shift work, travel and late finishes would make it raise many false alerts on its own. It is useful evidence next to a stronger rule. |
-| Login after 30 days without use | Kept as a flag | Leave and holidays would cause regular false alerts. It adds weight when another rule has already fired. |
-| Attempts on accounts that don't exist | Kept as a flag and used in priority | R2 already counts these attempts, because the portal sends the attempted username. Unknown accounts are never treated as familiar, so a spray that includes them can't be moved down the queue. |
+| Login from an unrecognised device | Future **New source for account** flag | The event format has no device data, and invented device fingerprints in synthetic data would not show anything meaningful. The source address gives the same "never seen before" signal. |
+| Login outside working hours | Future flag | Shift work, travel and late finishes would make it raise many false alerts on its own. It is useful evidence next to a stronger rule. |
+| Login after 30 days without use | Future flag | Leave and holidays would cause regular false alerts. It adds weight when another rule has already fired. |
+| Attempts on accounts that don't exist | Used in the R2 priority now; future flag | R2 already counts these attempts, because the portal sends the attempted username. Unknown accounts are never treated as familiar, so a spray that includes them can't be moved down the queue. |

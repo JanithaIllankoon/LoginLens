@@ -11,7 +11,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 
 | ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
 |---|---|---|---|---|---|---|
-| S-P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, sign in and sign out with the Flask test client | Portal | Designed | |
+| S-P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, sign in and sign out with the Flask test client; registration refuses a duplicate, empty or over-64-character account ID (FR32) | Portal | Designed | |
 | S-P2 | Argon2id password hashing | `users.password_hash` via argon2-cffi | Test: the stored hash starts with `$argon2id$` | Portal | Designed | |
 | S-P3 | Session management | Flask-Login, cookie flags in [architecture](architecture.md#application-security) | Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Designed | |
 | S-P4 | Rate limiting of repeated attempts | Flask-Limiter; blocked attempts become `rate_limited` events | Test: the attempt over the limit returns `429` and an event is still written | Portal | Designed | |
@@ -26,7 +26,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 | S-A2 | Service token stored in an environment variable | `SERVICE_TOKEN` in `.env` | `.env.example`; `.env` is git-ignored | Monitoring API | Designed | |
 | S-A3 | Validate the token and event fields | API checks, constant-time token comparison | Tests and deployment demos 7 and 8: wrong or missing token gives `401`; a bad field gives `400`; nothing stored | Monitoring API | Designed | |
 | S-A4 | Save each event once per event ID | `events.event_id` primary key, explicit duplicate check | Test: the same event twice gives `201`, then `200`, and one stored row; the same ID with changed contents gives `409` | Monitoring API | Designed | |
-| S-A5 | Make delivery failures visible | Portal outbox with status and retry count, separate sender | Test: monitor stopped → event stays `pending`, sign-in still completes; deployment demo 6 | Portal + Monitoring API | Designed | |
+| S-A5 | Make delivery failures visible | Portal outbox with status and retry count, separate sender, `flask outbox status` (FR33) | Test: monitor stopped → event stays `pending`, sign-in still completes; deployment demo 6 | Portal + Monitoring API | Designed | |
 | S-A6 | A separate SQLite database for each app | `portal.db`, `monitor.db` | Architecture diagram; both files present after `flask init-db` | Monitoring API | Designed | |
 | S-A7 | First event transfer early (Weeks 1–3 milestone) | Implementation task I2 | A real portal attempt, its outbox row and the matching monitor row, with the date it first worked recorded in the [decision log](meetings.md) | Portal + Monitoring API | Designed | |
 
@@ -38,14 +38,14 @@ Every requirement from the supervisor's project brief and the first supervision 
 | S-D2 | Failures against multiple accounts from one source | R2 | Unit tests as S-D1 | Detection | Designed | |
 | S-D3 | Repeated failures followed by a success for the same account | R3, escalating R1 | Unit tests as S-D1, plus: 3 failures then a success gives one direct R3 alert with 4 events and no R1; 5 failures then a success gives exactly one alert, upgraded from R1 to R3, with all 6 events linked; a success in between resets the R3 count | Detection | Designed | |
 | S-D4 | Store an explanation and the supporting events when a rule triggers | `alerts.explanation`, `alert_events`, `rule_triggers` | Test: each alert has an explanation and links **exactly** the expected `event_id`s, and each trigger keeps its own exact events in `trigger_events`; a closed alert is not changed by later events; a gap longer than the window opens a new alert | Detection | Designed | |
-| S-D5 | Show the reason and priority for each applicable alert, using earlier logins to prioritise shared-network alerts | Context-aware priority for R2, `priority_reason`, `r2_decisions` | Tests for familiar, unfamiliar, mixed and unknown histories; priority evaluation (S-E1) | Detection | Designed | |
+| S-D5 | Show the reason and priority for each applicable alert, using earlier logins to prioritise shared-network alerts | Context-aware priority for R2, `priority_reason`, `r2_decisions` | Tests for familiar, unfamiliar, mixed and unknown histories; the reason is shown in the queue and alert detail (FR35); priority evaluation (S-E1) | Detection | Designed | |
 | S-D6 | Explain what each rule assumes and how shared sources and typing errors cause false alerts | "Assumes" and "Likely false alert" rows in [detection-rules.md](detection-rules.md) | Report section | Detection | Designed | |
 
 ## Administrator dashboard
 
 | ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
 |---|---|---|---|---|---|---|
-| S-B1 | Administrator-only access with role checks | `dashboard_users.role`, check on every admin route | Test: a `role = employee` account gets `403` | Dashboard | Designed | |
+| S-B1 | Administrator-only access with role checks | `dashboard_users.role`, check on every admin route, accounts created only by `flask create-admin` (FR34) | Test: a `role = employee` account gets `403` | Dashboard | Designed | |
 | S-B2 | Searchable or filterable login history | Events view (W3) | Test: each filter returns only matching rows; demo | Dashboard | Designed | |
 | S-B3 | Alert queue showing reason, time, priority and status, filterable by rule, status, account and date | Alert list view (W2) | Test: filters and default order (pending High, Medium, Low, newest first); a Low alert is still listed; an upgrade reorders it | Dashboard | Designed | |
 | S-B4 | Alert detail with supporting events in time order and relevant login history | Evidence timeline from `alert_events`, recent history per affected account | Test: events in time order; for a multi-account R2 the history shows which account each row belongs to | Dashboard | Designed | |
@@ -65,7 +65,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 
 | ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
 |---|---|---|---|---|---|---|
-| S-E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | Original rows in `r2_decisions`, kept even after reassessment or an R4 upgrade | Priority evaluation table on generated office scenarios, including the familiar suspicious case and retention of every original R2 | Detection | Designed | |
+| S-E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | Original rows in `r2_decisions`, kept even after reassessment | Priority evaluation table on generated office scenarios, including the familiar suspicious case and retention of every original R2 | Detection | Designed | |
 | S-E2 | One-run Week 10 demo: login → authenticated event → explained alert → saved review | Whole architecture, starting from a real portal attempt | Live demo, plus wrong token, non-admin denial, duplicate stored once and a visible outage | All | Designed | |
 | S-E3 | Source code with setup instructions, scenarios, experiment script and results, report | Repository layout, evidence archive | Final submission; setup checked on a second machine | All | Designed | |
 | S-E4 | GitHub to track contributions, integration work and issues | Repository | Commit history and issues | All | Designed | |

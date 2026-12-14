@@ -47,6 +47,7 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** An open R1 alert is upgraded to R3, and *(optional)* an open R2 alert to R4 as possible escalation, keeping all supporting events. New events for the same key join the open alert while it is Pending and within its episode.
 - **Rejected.** Raising every rule separately. It double-counts in the evaluation and clutters the admin's queue.
 - **Consequence.** An alert's rule can change while it is open, so the dashboard shows when and why it was upgraded.
+- **Amended by [D-22](#d-22-r4-r5-and-context-flags-become-future-work).** R4 is future work, so the only upgrade built is R1 to R3.
 
 ## D-07 Caddy for HTTPS
 
@@ -61,7 +62,7 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** Five rules (R1 to R5). Off-hours, dormant account, unknown account and new source become context flags shown on the alert.
 - **Rejected.** Making every idea a rule. Off-hours and dormant-account rules would raise frequent false alerts on their own and blur the evaluation.
 - **Consequence.** The ideas still help the administrator decide, without inflating false-alert counts.
-- **Amended by [D-10](#d-10-three-committed-rules-extensions-optional).** R4, R5 and the context flags are now optional extensions. The earlier link to a question about whether the reason and timeline improve decisions is dropped: the dashboard evaluation measures task performance, not a causal improvement.
+- **Amended by [D-10](#d-10-three-committed-rules-extensions-optional), then [D-22](#d-22-r4-r5-and-context-flags-become-future-work).** R4, R5 and the context flags became optional, then future work. The earlier link to a question about whether the reason and timeline improve decisions is dropped: the dashboard evaluation measures task performance, not a causal improvement.
 
 ## D-09 Separate dashboard accounts with roles
 
@@ -76,6 +77,7 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** Commit to R1–R3, the R2 priority and the offline Isolation Forest. R4, R5, the context flags and their results tables are optional extensions, built only after the core works and only if signed into scope.
 - **Rejected.** Keeping five rules as the plan. A delay in the extensions would delay the required results.
 - **Consequence.** A three-rule build satisfies every core requirement. The R1–R3 baseline is always run and reported on its own.
+- **Amended by [D-22](#d-22-r4-r5-and-context-flags-become-future-work).** The extensions are no longer optional scope; they are future work.
 
 ## D-11 Alerts describe evidence, not conclusions
 
@@ -156,4 +158,12 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** The evaluation inserts events one at a time in original order (original timestamp, then CSV index) and runs the shared engine after each insert, exactly as the live API does. Selection on validation stops at the test boundary. The final run replays from the start of the history weeks with the frozen rules and scores only the test fortnight. Each generated office episode runs in its own independent store.
 - **Trigger convention.** R1 and R2 are checked only on an unsuccessful attempt. While the condition holds, each further qualifying unsuccessful attempt records another raw trigger. R3 is checked only on a success. A success never creates an R1 or R2 trigger just because earlier failures are still in the lookback.
 - **Consequence.** Replaying 6 million events may be slow. Elapsed time and peak memory are benchmarked on the training weeks before Week 7, with a disk-backed SQLite fallback whose results are checked against the in-memory run on fixtures.
+
+## D-22 R4, R5 and context flags become future work
+
+- **Status.** Agreed by Group 9 on 14 December 2026. Amends [D-08](#d-08-context-flags-instead-of-more-rules) and [D-10](#d-10-three-committed-rules-extensions-optional).
+- **Context.** D-10 kept R4, R5 and the four context flags as optional extensions "if time allows". Optional scope still has to be specified, tested and explained, and anything mentioned in the requirements can be asked about in the viva. R4 and the working-hours flag also cannot be evaluated on RBA, which has no shared offices and no reliable time zone.
+- **Decision.** The prototype delivers only R1–R3, the R2 priority, the dashboard and the offline Isolation Forest comparison. R4, R5 and the four context flags move to Future Implementations, each with how it would improve LoginLens. Their designs stay in [detection-rules.md](detection-rules.md#future-rules-and-flags-not-in-the-prototype).
+- **Rejected.** Keeping them optional. It leaves the promised deliverables unclear.
+- **Consequence.** Every requirement in the specification is something the team commits to build and demonstrate. `account_known` stays in the event format, because the R2 priority needs it (an unknown account is never familiar). If time is left after Week 9, the team may add R5 or the Unknown account flag as a clearly labelled extra, without changing the assessed results.
 

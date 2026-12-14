@@ -29,13 +29,13 @@ An employee portal sends every login attempt to a monitoring app. Detection rule
 | **Admin dashboard** | Admin-only access, filterable login history, an alert queue, a chronological evidence timeline, and Reviewed or Dismissed decisions saved with the reviewer, time and note. |
 | **Offline ML experiment** | One Isolation Forest model, run by a standalone Python script, trained on normal activity and compared with R1–R3 on the same held-out windows of the independent [RBA Login Dataset](docs/datasets.md). The R2 priority is tested on generated office scenarios, because RBA has no shared office. Neither affects the live app. |
 
-### Optional extensions (only once the core works)
+### Future work (designed, not built)
 
-These are Group 9 ideas. They are not part of the core plan unless the team and supervisor agree to bring them into scope, and a three-rule build satisfies every core requirement without them.
+Group 9 designed these, but the prototype promises only the scope above, so that everything shown in the viva is built and tested ([D-22](docs/decisions.md#d-22-r4-r5-and-context-flags-become-future-work)). Each is in the Requirements Specification's Future Implementations, with how it would improve LoginLens.
 
-- **R4** Spray, then an unfamiliar success: possible escalation of an open R2 alert.
-- **R5** Successful sign-ins from several sources at once.
-- **Context flags** (outside working hours, dormant account, unknown account, new source) shown as extra evidence on an alert.
+- **R4 Spray, then an unfamiliar success:** would show which password sprays actually got into an account.
+- **R5 Success from many sources:** would catch an attacker who already has the password and never fails.
+- **Context flags** (unknown account, new source, dormant account, outside working hours): would give the administrator more evidence on each alert.
 
 ## How it works
 
@@ -49,8 +49,8 @@ flowchart LR
     subgraph LIVE[Live system]
         subgraph M[Monitoring app · Flask]
             API[Monitoring API] --> MDB[(monitor.db<br/>SQLite)]
-            API --> R[Detection engine<br/>R1–R3 required<br/>R4–R5 optional]
-            R --> PR[R2 priority<br/>optional context flags]
+            API --> R[Detection engine<br/>R1–R3]
+            R --> PR[R2 priority]
             PR --> MDB
             MDB --> D[Admin dashboard]
         end
@@ -66,8 +66,8 @@ flowchart LR
 
 | Document | Contents |
 |---|---|
-| [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) diagrams) |
-| [Detection rules](docs/detection-rules.md) | R1–R3, optional R4–R5 and context flags, and the ideas we considered |
+| [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) and [use case](docs/diagrams/use-case-diagram.png) diagrams) |
+| [Detection rules](docs/detection-rules.md) | R1–R3, future rules and flags, and the ideas we considered |
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |
 | [Evaluation Plan](docs/LoginLens%20Evaluation%20Plan.docx) | The single evaluation protocol: detection comparison, priority evaluation and dashboard task. Other documents refer to it. |
@@ -90,7 +90,7 @@ The dashboard evaluation is a usability check of task performance (can an admini
 
 | Area | Technology |
 |---|---|
-| Frontend | Jinja2, HTML, Bootstrap, JavaScript (Chart.js optional) |
+| Frontend | Jinja2, HTML, Bootstrap, JavaScript |
 | Backend and database | Python, Flask, SQLite (`sqlite3`), one database per app |
 | Networking | REST, JSON, HTTPS, `requests`, Caddy (the team's choice; the brief lists it as one option) |
 | Security | Flask-Login, argon2-cffi, Flask-Limiter, Flask-WTF (CSRF protection, a team addition) |

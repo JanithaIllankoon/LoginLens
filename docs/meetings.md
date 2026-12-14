@@ -45,6 +45,7 @@ One row per agreed decision, newest last. Link to the decision record where ther
 | 14 December 2026 | Sign-in only writes the outbox; a separate sender delivers events | Group 9 | [D-12](decisions.md#d-12-sign-in-never-waits-for-delivery) |
 | 14 December 2026 | Dashboard testers are team members who did not build the dashboard or prepare the cases; no outside participants; recording to be confirmed with the supervisor | Group 9 | [D-18](decisions.md#d-18-dashboard-testers-are-team-members) |
 | 14 December 2026 | RBA is the main evaluation dataset, split by date (supervisor to confirm); made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
+| 14 December 2026 | R4, R5 and the context flags move to future work; the prototype delivers R1–R3, the R2 priority, the dashboard and the offline comparison | Group 9 | [D-22](decisions.md#d-22-r4-r5-and-context-flags-become-future-work) |
 | 14 December 2026 | Thresholds 5/4/3 are defaults; validation picks from a fixed grid; one frozen configuration used everywhere | Group 9 | [D-20](decisions.md#d-20-one-frozen-rule-configuration) |
 | 14 December 2026 | Offline replay inserts events one at a time in original order; trigger convention | Group 9 | [D-21](decisions.md#d-21-causal-offline-replay) |
 | To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
