@@ -18,12 +18,11 @@ Only list a meeting as **held** once its minutes or summary confirm it took plac
 
 From the project audit of 14 December 2026. Record the outcome and date of each one below once settled.
 
-Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in and who tests the dashboard. Still open:
+Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard and the evaluation dataset. Still open:
 
 1. Names of the five leads and their interface reviewers.
 2. A calendar date for the first event transfer.
 3. `account_known` in the event format, confirmed by the portal and monitoring API leads.
-4. Confirm the dataset plan in [datasets.md](datasets.md): RBA as the main public dataset, Splunk spray recordings as suspicious examples, Loghub as reference only, LANL not used for now.
 
 Bring: the two demo scenarios (`demo-scenarios.csv` in the audit folder, demonstration only), the event JSON from [event-format.md](event-format.md), the [architecture diagram](diagrams/architecture-diagram.png) and the [dashboard wireframes](diagrams/dashboard-wireframes.png).
 
@@ -40,6 +39,7 @@ One row per agreed decision, newest last. Link to the decision record where ther
 | 14 December 2026 | Event format: UUID v4, usernames trimmed and lowercased, timestamps in whole seconds | Group 9 | [Event format](event-format.md) |
 | 14 December 2026 | Sign-in only writes the outbox; a separate sender delivers events | Group 9 | [D-12](decisions.md#d-12-sign-in-never-waits-for-delivery) |
 | 14 December 2026 | Dashboard testers are team members who did not build the dashboard or prepare the cases; no outside participants | Group 9 | [D-18](decisions.md#d-18-dashboard-testers-are-team-members) |
+| 14 December 2026 | RBA is the main evaluation dataset; made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
 | To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
 
 ## Milestone record

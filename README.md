@@ -27,7 +27,7 @@ An employee portal sends every login attempt to a monitoring app. Detection rule
 | **Detection rules R1–R3** | The three rules set by the supervisor: repeated failures on one account (R1), failures across several accounts from one source (R2), and repeated failures followed by a success (R3). Each rule has a defined time window and threshold, and each alert links to its supporting events. See [docs/detection-rules.md](docs/detection-rules.md). |
 | **Context-aware priority (R2)** | Uses earlier successful logins from the same source to lower the priority of familiar shared-network activity, while keeping every alert available for review. |
 | **Admin dashboard** | Admin-only access, filterable login history, an alert queue, a chronological evidence timeline, and Reviewed or Dismissed decisions saved with the reviewer, time and note. |
-| **Offline ML experiment** | One Isolation Forest model, run by a standalone Python script on saved synthetic data, trained on normal activity and compared with R1–R3 on the same held-out windows. It never affects the live app. |
+| **Offline ML experiment** | One Isolation Forest model, run by a standalone Python script, trained on normal activity and compared with R1–R3 on the same held-out windows of the independent [RBA Login Dataset](docs/datasets.md). The R2 priority is tested on generated office scenarios, because RBA has no shared office. Neither affects the live app. |
 
 ### Optional extensions (only once the core works)
 
@@ -59,7 +59,7 @@ flowchart LR
     A([Administrator]) -->|HTTPS + admin sign-in| D
 
     subgraph OFF[Offline evaluation, never in the live path]
-        S[(Labelled synthetic<br/>scenarios)] --> ML[Evaluation script<br/>rules vs Isolation Forest]
+        S[(RBA dataset and<br/>generated office scenarios)] --> ML[Evaluation script<br/>rules vs Isolation Forest]
     end
     R -. same rule code, imported .-> ML
 ```
@@ -104,7 +104,7 @@ LoginLens/
 ├── portal/       Employee portal (registration, sign-in, event sending)          planned
 ├── monitor/      Monitoring API, detection rules, priority and admin dashboard   planned
 ├── ml/           Offline Isolation Forest evaluation script                      planned
-├── scenarios/    Labelled synthetic scenarios and demo fixtures                  planned
+├── scenarios/    Data preparation, priority scenarios and test fixtures         planned
 ├── tests/        pytest suites for both apps                                     planned
 ├── docs/         Architecture, event format, evaluation and design notes         drafted
 └── branding/     Logo, icons and colour palette                                  done
@@ -126,7 +126,7 @@ Week numbers follow the supervisor's brief. Calendar dates are added once the te
 |---|---|---|
 | 1–3 | Architecture, event format and ownership agreed. One authenticated event travels from a real portal sign-in to the monitoring database: the attempt, its outbox record and the matching monitor row. | To be agreed |
 | 4–6 | Three rules and R2 priority implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. | To be agreed |
-| 7–8 | Isolation Forest trained. Both methods evaluated once on held-out scenarios. Priority evaluation run. Dashboard task run with team testers. | To be agreed |
+| 7–8 | Isolation Forest trained. Both methods evaluated once on the held-out RBA fortnight. Priority evaluation run. Dashboard task run with team testers. | To be agreed |
 | 9–10 | Integration issues resolved, report completed, viva rehearsed, working prototype demonstrated. | To be agreed |
 
 ## Team

@@ -40,7 +40,7 @@ Related documents: [detection rules](detection-rules.md) · [event format](event
 | Detection engine | `monitor/detection/` | Rules R1–R3 (R4, R5 and context flags optional), alert creation and escalation, R2 priority. Plain Python with no Flask imports, so the evaluation script can import it. Which rules run is set in config, so the R1–R3 baseline can run on its own. |
 | Admin dashboard | `monitor/` | Admin sign-in, filterable login history, alert queue, evidence timeline, review decisions. |
 | Demo replay | `scenarios/` | Posts development fixtures to the monitoring API in time order, sending only the six event fields. Used for demos and screen work. It is not part of the scored evaluation, and the assessed demo run starts from a real portal sign-in. |
-| Offline evaluation | `ml/` | Replays labelled scenarios through the detection engine in memory, builds five-minute source windows, trains Isolation Forest on normal training windows and scores both methods. Defined in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). |
+| Offline evaluation | `ml/` | Replays the prepared RBA data through the detection engine in memory, builds five-minute source windows, trains Isolation Forest on normal training windows and scores both methods. Runs the R2 priority experiment on generated office scenarios. Defined in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). |
 
 ## Flow of one login attempt
 
@@ -233,19 +233,19 @@ All secrets and addresses come from environment variables (see `.env.example`): 
 
 ## Offline experiment
 
-The Isolation Forest experiment runs separately on saved synthetic data, not inside the live app. The full method is in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). The points that shape the architecture:
+The Isolation Forest experiment runs separately on saved data, not inside the live app. The comparison uses the independent RBA Login Dataset ([datasets](datasets.md), [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). The full method is in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). The points that shape the architecture:
 
-- **Units.** One scored unit is a non-empty (scenario, source, UTC five-minute bucket). Buckets include their start and exclude their end, so 09:05 belongs to 09:05–09:10.
-- **Labels.** A window is suspicious if at least one event in it was generated with suspicious intent. Other windows are normal, even inside a suspicious scenario. Earlier history seeded for context is used for lookups but never scored. Labels, split and scenario metadata are never sent through the API or used as features.
+- **Units.** One scored unit is a non-empty (source, UTC five-minute bucket). Buckets include their start and exclude their end, so 09:05 belongs to 09:05–09:10.
+- **Labels.** A window is suspicious if at least one event in it is marked Is Attack IP or Is Account Takeover in RBA. Other windows are normal. The first two weeks are history: used for lookups, never scored. Labels and split are never sent through the API or used as features.
 - **Features.** Per window: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 - **Mapping rules to windows (decision time, agreed 14 December 2026).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
-- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, in a fresh in-memory database per scenario. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
-- **Split.** Complete scenarios are split into training, validation and test sets. Isolation Forest trains on normal windows from the training set. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
+- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, in a fresh in-memory database loaded with the RBA block in time order. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
+- **Split.** The RBA block is split by consecutive dates into history, training, validation and test. A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
 - **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest (and R1–R5 if built), plus a paired table showing which windows each method flagged.
 
 Ten-minute rolling rule windows and five-minute ML summaries see different context, so the study compares two configured systems on matching outputs. It cannot isolate the algorithms on their own.
 
-The context-aware priority is evaluated separately: the original and adjusted priority are compared on the same R2 alerts, using the original rows in `r2_decisions`. Each original R2 is counted once, including any later upgraded or reassessed. Whether every original R2 is still retrievable with its evidence and review history is tested separately from whether it appears on the first screen of the queue.
+The context-aware priority is evaluated separately, on generated office scenarios, because RBA has no shared office: the original and adjusted priority are compared on the same R2 alerts, using the original rows in `r2_decisions`. Each original R2 is counted once, including any later upgraded or reassessed. Whether every original R2 is still retrievable with its evidence and review history is tested separately from whether it appears on the first screen of the queue.
 
 ## Open decisions
 

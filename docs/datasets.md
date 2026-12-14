@@ -1,6 +1,8 @@
 # Datasets
 
-The supervisor allows a public dataset (for example from Kaggle) or data we create ourselves ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)). This page assesses the four public datasets the team prepared against the conditions in D-17, and says how each one would be used.
+The supervisor allows a public dataset (for example from Kaggle) or data we create ourselves ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)). This page assesses the four public datasets the team prepared against the conditions in D-17, and says how each one is used.
+
+**Agreed 14 December 2026 ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)).** The independent RBA dataset is the main evaluation data for the rules-versus-model comparison. Made-up data is used only where RBA cannot represent the case: the R2 priority experiment, and small fixtures for automated tests and the demo.
 
 Checked on 14 December 2026 from each dataset's own page. RBA was then downloaded and checked row by row (see [What the RBA file contains](#what-the-rba-file-contains)). The other three have not been downloaded, so anything marked **check on download** must be confirmed against the real files before use.
 
@@ -18,11 +20,11 @@ A public dataset is used for the scored comparison only if:
 | Dataset | Fields | Labels | Licence | Personal data | Verdict |
 |---|---|---|---|---|---|
 | **RBA Login Dataset** | Yes | Yes, two columns | CC BY 4.0 | Synthesised, pseudonymous | **Main public dataset** |
-| **Splunk attack_data (T1110.003)** | Mostly, check on download | Attack by construction, no normal class | Apache-2.0 | Lab-generated | **Suspicious spray examples** mixed with generated normal activity, and demo fixtures |
-| **Loghub OpenSSH** | Yes, after parsing | **None** | Research and academic use (exact licence unconfirmed) | Real public IP addresses | **Reference only**: realistic attack rates and usernames, not scored |
+| **Splunk attack_data (T1110.003)** | Mostly, check on download | Attack by construction, no normal class | Apache-2.0 | Lab-generated | **Optional**: a realistic spray for a demo fixture |
+| **Loghub OpenSSH** | Yes, after parsing | **None** | Research and academic use (exact licence unconfirmed) | Real public IP addresses | **Reference only**: realistic attack rates for the generated priority scenarios, not scored |
 | **LANL cyber1** | **No IP addresses**, relative time | Red-team compromises only | CC0 | Real, de-identified | **Not used** unless time allows |
 
-Generated data is still needed for the cases none of these contain. See [What we still generate](#what-we-still-generate).
+See [What we still generate](#what-we-still-generate) for the two places made-up data is still needed.
 
 ## 1. RBA Login Dataset: main public dataset
 
@@ -36,7 +38,7 @@ Generated data is still needed for the cases none of these contain. See [What we
 |---|---|---|
 | `event_id` | Generated (UUID v4) | One per row |
 | `account_id` | User ID | A signed 64-bit number stored as text, for example `-4324475583306591935`; well under 64 characters |
-| `account_known` | `true` | Every RBA user exists in the service. RBA has no attempts on unknown usernames, so that case is generated |
+| `account_known` | `true` | Every RBA user exists in the service. RBA has no attempts on unknown usernames |
 | `timestamp` | Login Timestamp | Text such as `2020-02-03 12:43:30.772`. Drop the milliseconds and add `Z`. The timezone is not stated, so it is treated as UTC throughout |
 | `result` | Login Successful | `success` or `failure`. RBA has no `rate_limited` |
 | `source` | IP Address | Synthetic addresses. All addresses in the first 2 million rows are valid. Some are in `10.0.0.0/8`, which the authors use for addresses they had to invent |
@@ -63,14 +65,24 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 
 - **Failures are normal here.** 58% of attempts from addresses not on the attack list fail. Thresholds set for an office where employees rarely mistype (R1 at five failures) are likely to fire often on normal RBA activity. This is exactly what tuning on validation data is for, and the false-alert count is a result to report, not a reason to drop the dataset.
 - **The suspicious label is mostly "attack IP".** 99.99% of suspicious rows are labelled only because their address is on a known-attacker list. That marks the address, not the intent of each attempt, so some "suspicious" windows will look ordinary. The results say how many suspicious windows come from each label.
-- **Account takeovers are too rare to score R3.** With 141 takeovers in 31 million rows, a test split may hold only a handful. They are walked through as examples, and R3 is scored mainly on generated scenarios.
-- **Time of day means nothing here.** The timezone is unknown and the authors randomised the timestamps a little, so time-of-day checks use generated data only.
+- **Account takeovers are too rare to score on their own.** With 141 takeovers in 31 million rows, the test fortnight holds 5. They are walked through as examples. R3 is still scored, against the combined label.
+- **Time of day means nothing here.** The timezone is unknown and the authors randomised the timestamps a little. The point that the model's three counts cannot see time of day or order is shown with two small handmade examples, not scored.
+- **No shared office.** In the first eight weeks, R2's condition is met 161 times (139 on normal addresses, 22 on attack addresses), but **in none of them** have all the affected accounts signed in from that address before. RBA's addresses were randomly generated, so the R2 priority would never lower anything. That is why the priority experiment uses made-up office scenarios.
 
-**Using it in the evaluation (proposed, team to confirm)**
+**Using it in the evaluation**
 
-- **Size.** Use a subset, not all 33 million rows: for example a block of consecutive weeks, chosen before anyone looks at results.
-- **Split.** RBA has no scenarios, so it is split by **whole consecutive days**: earlier days for training, then validation, then test. Earlier days are still available for history lookups but are only scored in their own split.
-- **Limits.** No office or shared-network meaning, no `rate_limited`, no unknown accounts, and a class mix set by the original service, not by us.
+The first 12 weeks, split by consecutive dates, chosen before anyone has looked at results. The exact dates are a proposed starting point; once fixed they are not changed after seeing results.
+
+| Part | Dates (UTC, end exclusive) | Rows | Attack-IP rows | Takeovers | Failed |
+|---|---|---|---|---|---|
+| History (lookups only, never scored) | 3 Feb to 17 Feb 2020 | 1,021,839 | 100,981 | 11 | 534,261 |
+| Training (normal windows fit the model) | 17 Feb to 30 Mar 2020 | 3,033,518 | 281,396 | 20 | 1,600,086 |
+| Validation (choose cutoff and thresholds) | 30 Mar to 13 Apr 2020 | 1,022,036 | 111,639 | 7 | 585,569 |
+| Test (run once) | 13 Apr to 27 Apr 2020 | 1,010,269 | 98,127 | 5 | 561,054 |
+
+- **Why by date.** RBA has no scenarios, so whole days stay together and later data is never used to tune earlier decisions. A rule's ten-minute lookback may reach back across a split boundary, but a decision is scored only in the split of the event that completed it.
+- **Event IDs.** Each row gets a UUID v4 from a seeded random generator, so reruns give the same IDs. The RBA `index` is kept in a separate mapping file.
+- **Limits.** No office or shared-network meaning, no `rate_limited`, no unknown accounts, a high normal failure rate, address-level labels, and a class mix set by the original service, not by us. RBA comes from a consumer single-sign-on service, not an employee portal.
 
 ## 2. Splunk attack_data: suspicious spray examples
 
@@ -79,7 +91,7 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 - **Licence and citation.** Apache-2.0, Splunk Inc. Cite the repository and the folders used.
 - **Field mapping (check on download).** Failed and successful logon events become `failure` and `success`, the target user name becomes `account_id`, and the logon's source address becomes `source`. The event IDs, the number of target accounts and whether any normal activity is included were not stated on the pages read.
 - **Labels.** Every attempt in a recording is part of the attack, so the whole recording is suspicious. There is no normal class.
-- **Use.** Insert the spray sequences, with their timing kept, into generated normal activity as suspicious scenarios, and use one as a demo fixture.
+- **Use.** Optional: one spray sequence, with its timing kept, can become a realistic demo fixture. It is not used for scoring.
 
 ## 3. Loghub OpenSSH: reference only
 
@@ -87,7 +99,7 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 - **What it is.** A real internet-facing SSH server log: `Invalid user`, `Failed password`, `Too many authentication failures` and a few `Accepted password` lines. Timestamps have no year and no timezone.
 - **Why it is not scored.** It has **no labels**. Loghub marks OpenSSH as unlabelled, and labelling it with our own rules would be circular. It also contains **real public IP addresses** and real reverse-DNS names, and Loghub says its logs are not anonymised.
 - **Licence and citation.** The Loghub README says the data is freely available for research and academic work; confirm the exact licence file before use. Cite: J. Zhu, S. He, P. He, J. Liu and M. R. Lyu, "Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics", ISSRE 2023.
-- **Use.** As a realism reference only: real attack rates, how many usernames a source tries, and common usernames, to make generated suspicious scenarios believable. If any lines are ever replayed, replace every IP address with a synthetic one first.
+- **Use.** As a realism reference only: real attack rates, how many usernames a source tries, and common usernames, to make the suspicious office scenarios in the priority experiment believable. If any lines are ever replayed, replace every IP address with a synthetic one first.
 
 ## 4. LANL cyber1: not used unless time allows
 
@@ -103,13 +115,12 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 
 ## What we still generate
 
-None of the public datasets has an office whose employees share one address, or a history that makes them familiar with it. Generated scenarios are still needed for:
+Made-up data is used in exactly two places:
 
-- shared-office typos, a benign new starter, and suspicious activity from a familiar or unfamiliar shared source (the R2 priority evaluation);
-- attempts on unknown accounts and `rate_limited` attempts;
-- the R3 ordering pairs (three failures then a success, and the reverse);
-- matched controls at different times of day (the model limitation test);
-- the demo fixtures.
+1. **The R2 priority experiment.** None of the public datasets has an office whose employees share one address and have signed in from it before, so the priority would never act on them. Generated office scenarios cover familiar typos, a benign new starter, suspicious activity from an unfamiliar or a familiar shared source, mixed histories and unknown accounts. See the Evaluation Plan, section 2.
+2. **Fixtures for tests and the demo.** Automated tests need exact cases (exactly five failures, a success in between, tied timestamps, a `rate_limited` attempt, an unknown account), and the demo needs a clear story. These are never scored. Two of them also show what the model cannot see: the same counts at different times of day, and three failures then a success versus the reverse.
+
+Unknown accounts, `rate_limited` attempts and time-of-day effects are not evaluated on RBA. The report lists them as limitations.
 
 ## Storage
 
@@ -119,7 +130,7 @@ Keep downloaded datasets **outside the repository**, for example in a sibling fo
 
 | Dataset | Downloaded | Field mapping confirmed | Used for |
 |---|---|---|---|
-| RBA | Yes, 14 December 2026 (checksum matches) | Yes, timezone treated as UTC | Main public dataset (proposed) |
-| Splunk T1110.003 | No | No | Suspicious spray examples, demo (proposed) |
-| Loghub OpenSSH | No | n/a | Realism reference (proposed) |
-| LANL cyber1 | No | n/a | Not used for now (proposed) |
+| RBA | Yes, 14 December 2026 (checksum matches) | Yes, timezone treated as UTC | Main evaluation data (agreed) |
+| Splunk T1110.003 | No | No | Optional demo fixture |
+| Loghub OpenSSH | No | n/a | Realism reference for priority scenarios |
+| LANL cyber1 | No | n/a | Not used for now |

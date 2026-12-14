@@ -1,11 +1,11 @@
-# Synthetic scenarios
+# Scenarios and evaluation data
 
-Planned. No files yet.
+Planned. No files yet. Large downloaded datasets are kept outside the repository (see [docs/datasets.md](../docs/datasets.md#storage)).
 
-Labelled login scenarios with fictional accounts, sources and timestamps, generated once by a script with a recorded seed: ordinary sign-ins, shared-network activity and suspicious patterns. The supervisor also allows public datasets (for example from Kaggle) if they can be mapped to the six event fields with labels, their licence allows it and they contain no real personal data ([D-17](../docs/decisions.md#d-17-test-data-public-datasets-or-our-own)). Record each dataset's source, licence and version.
+The data has three parts ([D-19](../docs/decisions.md#d-19-rba-is-the-main-evaluation-dataset)):
 
-**Datasets:** the four public datasets the team prepared are assessed in [docs/datasets.md](../docs/datasets.md). Proposed: RBA as the main public dataset, Splunk spray recordings as suspicious examples, Loghub OpenSSH as a realism reference only, LANL not used for now. Downloaded files are kept outside the repository. The case families are listed in the [Evaluation Plan](../docs/LoginLens%20Evaluation%20Plan.docx).
+1. **RBA evaluation data.** The independent RBA Login Dataset is the main data for comparing the rules with Isolation Forest. A preparation script converts its first 12 weeks to the six event fields plus the label columns and the split by date. Only the script and the split manifest live here; the data stays outside the repository.
+2. **Generated priority scenarios.** Office scenarios for the R2 priority experiment, generated once by a script with a recorded seed: familiar typos, a benign new starter, suspicious activity from an unfamiliar or a familiar shared source, mixed histories and unknown accounts. Each scenario stays whole.
+3. **Fixtures.** Small handmade cases for automated tests and the demo. Never scored.
 
-- Complete scenarios, with their earlier history and any near-duplicate variants, are split into training, validation and held-out test sets, so events from one scenario stay together. The test set is used only for final results.
-- Labels, split and scenario metadata stay in the offline files. They are never sent to the API, shown on the dashboard or used as model features.
-- Demo and debugging fixtures are kept separate from the training, validation and test sets. Only demo fixtures are replayed through the API, and only the six event fields are sent.
+Labels, splits and scenario metadata stay in offline files. They are never sent to the API, shown on the dashboard or used as model features. Only fixtures are replayed through the API, and only with the six event fields.

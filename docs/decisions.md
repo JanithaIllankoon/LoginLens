@@ -131,3 +131,12 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** The testers are Group 9 members. Each tester is someone who did not build the dashboard and did not prepare the test cases. Another member prepares the cases and the answer rubric and keeps them hidden until the session. No outside participants are recruited. If a member of the judging panel tries the dashboard at the demo, that is part of the assessment, not a study, and nothing about them is recorded.
 - **Rejected.** Outside volunteers. They add approval work for a small, descriptive check.
 - **Consequence.** No participant data is collected, so no approval is needed. Team members already know how the system works, so the results show whether the screens support the task, not how a new administrator would do. The report states this limitation and the small number of testers.
+
+## D-19 RBA is the main evaluation dataset
+
+- **Status.** Agreed 14 December 2026.
+- **Context.** The plan was to generate about 350 scenarios ourselves. Data we design ourselves invites the question of whether the attacks were made easy for our rules. The RBA Login Dataset (Wiefling et al., 2022) is independent, labelled and maps to our event format ([datasets](datasets.md)).
+- **Decision.** The rules-versus-Isolation Forest comparison uses the first 12 weeks of RBA, split by date into history, training, validation and test. Made-up data is used only for the R2 priority experiment, because RBA has no shared office (none of 161 R2 cases in eight weeks had all accounts familiar), and for test and demo fixtures, which are never scored.
+- **Rejected.** Generating all evaluation data. Rejected because independent data makes the comparison more credible.
+- **Consequence.** The results inherit RBA's character: a high normal failure rate, address-level attack labels, very few takeovers and no shared offices. Unknown accounts, `rate_limited` attempts and time-of-day effects are not evaluated on RBA and are reported as limitations.
+
