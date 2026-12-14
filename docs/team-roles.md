@@ -1,8 +1,8 @@
 # Team roles
 
-Group 9 has five members. Each member holds **one project role** and **one development role**, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
+Group 9 has five members. The work is split into **project roles**, which keep the project running, and **development roles**, which build the system, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). A role can have two or three people; the first name listed leads it and the others help. Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
 
-The members are listed below. Roles are added once the team agrees who takes what. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+The members are listed below, and [who does what](#who-does-what) shows the roles filled so far. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
 
 ## Team members
 
@@ -16,7 +16,7 @@ The members are listed below. Roles are added once the team agrees who takes wha
 
 ## Project roles
 
-These keep the project running. Each role has a backup who covers it during assessment weeks or absence.
+These keep the project running. Each role has someone who covers it during assessment weeks or absence.
 
 | Role | Responsible for | Owns these deliverables |
 |---|---|---|
@@ -74,31 +74,31 @@ Each connection between two parts is checked from both sides.
 | Backend Developer (Detection Engine) | API, Security and DevOps; Frontend; ML Engineer |
 | ML Engineer | Detection Engine (shared engine used offline) |
 
-## Suggested pairing
-
-A pairing that balances the load: the heaviest development roles go with the lighter project roles, and each project role sits next to the work it depends on most. The team can swap freely, as long as each member keeps one project role and one development role.
-
-| Project role | Development role | Why it fits |
-|---|---|---|
-| Project Manager | Backend Developer (Portal and Accounts) | A well-defined part, which leaves time for coordination, meetings and reports. |
-| Technical Lead | Frontend Developer | The screens are where every part comes together in the demo, so their builder needs the whole design in view. |
-| Security Lead | Backend Developer (API, Security and DevOps) | Most security requirements (HTTPS, token, proxy secret, input checks) live in the API and the Caddy setup. |
-| Quality and Testing Lead | Backend Developer (Detection Engine) | The rules need the most careful tests (below, at and just over each threshold), so the testing lead builds them with testing in mind. |
-| Documentation and Presentation Lead | ML Engineer | The evaluation results are the largest part of the final report, so their author is best placed to write it up. Each member still drafts the report sections for their own part. |
-
 ## Who does what
 
-Members are added to each role when the team agrees. The full title is the project role and the development role together, for example "Project Manager / Backend Developer (Portal and Accounts)".
+The first name in each row leads the role; anyone after it helps. Blank rows are still to be agreed.
 
-| Member | Project role | Development role | Backup for |
-|---|---|---|---|
-| To be confirmed | Project Manager | Backend Developer (Portal and Accounts) | Technical Lead |
-| To be confirmed | Technical Lead | Frontend Developer | Project Manager |
-| To be confirmed | Security Lead | Backend Developer (API, Security and DevOps) | Quality and Testing Lead |
-| To be confirmed | Quality and Testing Lead | Backend Developer (Detection Engine) | Security Lead |
-| To be confirmed | Documentation and Presentation Lead | ML Engineer | Project Manager (reports) |
+**Project roles**
 
-For the proposal, add the course learning outcomes each member's tasks match. Student IDs and courses are in [Team members](#team-members).
+| Project role | Members |
+|---|---|
+| Project Manager | Eran |
+| Technical Lead | Janitha |
+| Security Lead | |
+| Quality and Testing Lead | |
+| Documentation and Presentation Lead | |
+
+**Development roles**
+
+| Development role | Members |
+|---|---|
+| Frontend Developer | Janitha |
+| Backend Developer (Portal and Accounts) | |
+| Backend Developer (API, Security and DevOps) | |
+| Backend Developer (Detection Engine) | Janitha |
+| ML Engineer | Sasmitha, Janitha |
+
+For the proposal, each member's title combines their roles, for example "Project Manager / Backend Developer (Portal and Accounts)". Add the course learning outcomes each member's tasks match; student IDs and courses are in [Team members](#team-members).
 
 ## Who is responsible for each deliverable
 
