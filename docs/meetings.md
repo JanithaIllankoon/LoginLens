@@ -24,7 +24,7 @@ Settled on 14 December 2026 (see Team decisions below): scope, the familiarity c
 2. Names of the five leads and their interface reviewers.
 3. A calendar date for the first event transfer.
 4. `account_known` in the event format, confirmed by the portal and monitoring API leads.
-5. Which prepared datasets the team will use, listed in the evidence archive with source and licence.
+5. Confirm the dataset plan in [datasets.md](datasets.md): RBA as the main public dataset, Splunk spray recordings as suspicious examples, Loghub as reference only, LANL not used for now.
 
 Bring: the two demo scenarios (`demo-scenarios.csv` in the audit folder, demonstration only), the event JSON from [event-format.md](event-format.md), the [architecture diagram](diagrams/architecture-diagram.png) and the [dashboard wireframes](diagrams/dashboard-wireframes.png).
 

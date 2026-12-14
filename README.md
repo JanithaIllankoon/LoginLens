@@ -71,6 +71,7 @@ flowchart LR
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |
 | [Evaluation Plan](docs/LoginLens%20Evaluation%20Plan.docx) | The single evaluation protocol: detection comparison, priority evaluation and dashboard task. Other documents refer to it. |
+| [Datasets](docs/datasets.md) | The public datasets the team prepared, whether each one fits, and how it maps to the event format |
 | [Requirements traceability](docs/traceability.md) | Each supervisor requirement mapped to the design and its evidence |
 | [Design decisions](docs/decisions.md) | What we chose, what we rejected and why |
 | [Meetings and decision log](docs/meetings.md) | Supervision meetings, attendance and dated team decisions |

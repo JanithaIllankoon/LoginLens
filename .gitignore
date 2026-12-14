@@ -21,6 +21,11 @@ instance/
 *.sqlite
 *.sqlite3
 ml/output/
+datasets/
+*.zip
+*.gz
+*.tar.gz
+*.log
 *.joblib
 *.pkl
 
