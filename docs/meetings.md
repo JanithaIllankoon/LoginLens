@@ -18,12 +18,13 @@ Only list a meeting as **held** once its minutes or summary confirm it took plac
 
 From the project audit of 14 December 2026. Record the outcome and date of each one below once settled.
 
-1. Scope: R1–R3, the R2 priority and offline Isolation Forest as the committed core; R4, R5 and context flags optional ([D-10](decisions.md#d-10-three-committed-rules-extensions-optional)).
-2. The familiarity criterion ([D-14](decisions.md#d-14-familiarity-criterion), proposed).
-3. Decision-time scoring of rules ([D-13](decisions.md#d-13-score-rules-at-decision-time), proposed).
-4. What participant work the unit permits for the dashboard task, or an agreed substitute.
-5. Names of the five leads and their interface reviewers.
-6. A calendar date for the first event transfer.
+Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details and sending events outside sign-in. Still open:
+
+1. Recording real testers in the dashboard task. The supervisor allowed public or self-made datasets for testing ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)); confirm whether that also covers recording testers' times, errors and feedback, or whether to use a scripted walkthrough instead.
+2. Names of the five leads and their interface reviewers.
+3. A calendar date for the first event transfer.
+4. `account_known` in the event format, confirmed by the portal and monitoring API leads.
+5. Which prepared datasets the team will use, listed in the evidence archive with source and licence.
 
 Bring: the two demo scenarios (`demo-scenarios.csv` in the audit folder, demonstration only), the event JSON from [event-format.md](event-format.md), the [architecture diagram](diagrams/architecture-diagram.png) and the [dashboard wireframes](diagrams/dashboard-wireframes.png).
 
@@ -33,7 +34,13 @@ One row per agreed decision, newest last. Link to the decision record where ther
 
 | Date agreed | Decision | Agreed by | Record |
 |---|---|---|---|
-| | | | |
+| 14 December 2026 | Core is R1–R3, R2 priority and offline Isolation Forest; R4, R5 and context flags optional | Group 9 | [D-10](decisions.md#d-10-three-committed-rules-extensions-optional) |
+| 14 December 2026 | Familiar = 2 successful sign-ins from the source on 2 different UTC dates in the 14 days before the R2 window | Group 9 | [D-14](decisions.md#d-14-familiarity-criterion) |
+| 14 December 2026 | Rule alerts scored at decision time (window of the completing event) | Group 9 | [D-13](decisions.md#d-13-score-rules-at-decision-time) |
+| 14 December 2026 | Rule conventions: rate_limited counts as unsuccessful; event exactly 10 minutes earlier is outside; ties by arrival order; a success resets R3 | Group 9 | [Detection rules](detection-rules.md#common-behaviour) |
+| 14 December 2026 | Event format: UUID v4, usernames trimmed and lowercased, timestamps in whole seconds | Group 9 | [Event format](event-format.md) |
+| 14 December 2026 | Sign-in only writes the outbox; a separate sender delivers events | Group 9 | [D-12](decisions.md#d-12-sign-in-never-waits-for-delivery) |
+| To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
 
 ## Milestone record
 

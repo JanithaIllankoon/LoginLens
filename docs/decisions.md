@@ -2,7 +2,7 @@
 
 Short records of the main architecture decisions: what we chose, what we rejected and what it costs us. Each one is written so a team member can explain it in the viva. Add a new record when a decision changes; don't rewrite an old one. An older record that has been changed carries an **Amended** note pointing to the newer record.
 
-Records marked **Proposed** come from the project audit of 14 December 2026 and are not yet agreed. Record the date they are agreed in the [meetings and decision log](meetings.md).
+Records D-10 to D-16 come from the project audit of 14 December 2026 and were agreed the same day. Agreed dates are also listed in the [meetings and decision log](meetings.md).
 
 ## D-01 Two Flask apps with a database each
 
@@ -85,7 +85,7 @@ Records marked **Proposed** come from the project audit of 14 December 2026 and 
 
 ## D-12 Sign-in never waits for delivery
 
-- **Status.** Proposed.
+- **Status.** Agreed 14 December 2026.
 - **Context.** The sign-in request used to send its own event and retry up to 20 pending ones, each with a 3-second `requests` timeout. A `requests` timeout limits each connect and read, not the total time, so a slow monitor could hold up sign-in well past 3 seconds.
 - **Decision.** Sign-in only writes the outbox row. A separate sender process delivers pending events oldest first.
 - **Rejected.** Shorter timeouts on the sign-in path. They still give no total-time guarantee.
@@ -93,14 +93,14 @@ Records marked **Proposed** come from the project audit of 14 December 2026 and 
 
 ## D-13 Score rules at decision time
 
-- **Status.** Proposed.
+- **Status.** Agreed 14 December 2026.
 - **Context.** Mapping an alert to every window holding its evidence can credit a rule for a window before it fired, and one alert can mark several sources.
 - **Decision.** For the primary comparison, a rule trigger flags only the five-minute bucket and source of the event that completed its condition. All evidence stays on the timeline. If evidence-based mapping is also reported, it is named retrospective evidence coverage and kept separate.
 - **Consequence.** Some suspicious windows with early evidence count as misses for the rules. The Evaluation Plan includes a worked example.
 
 ## D-14 Familiarity criterion
 
-- **Status.** Proposed. To be fixed before testing.
+- **Status.** Agreed 14 December 2026.
 - **Context.** The Evaluation Plan used three successes in 30 days; the architecture used two successes on two days in 14 days. They give different answers for the same history.
 - **Decision.** A known account is familiar with a source when it has at least two successful sign-ins from it on two different UTC dates in the 14 days before the R2 window starts. Repeated days separate routine use from one busy session.
 - **Consequence.** Recorded once and copied to the Evaluation Plan, FR19, OD2, DP5, the generator and the dashboard explanation.
@@ -116,3 +116,10 @@ Records marked **Proposed** come from the project audit of 14 December 2026 and 
 - **Context.** The Evaluation Plan, the separate ML paper and the implementation plan described the evaluation differently (features, data source, labels, scoring).
 - **Decision.** The [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx) is the single protocol. Other documents refer to it instead of restating it.
 - **Consequence.** A change to the method is made in the Evaluation Plan first.
+
+## D-17 Test data: public datasets or our own
+
+- **Status.** Permitted by the supervisor (date to be recorded in the [meetings log](meetings.md)).
+- **Context.** The evaluation needs labelled login data. The plan assumed we would generate all of it.
+- **Decision.** The supervisor allowed either a public dataset (for example from Kaggle) or data we create ourselves. A public dataset is used only if each event can be mapped to the six event fields, each event or window has a normal or suspicious label, its licence allows this use, and it holds no real personal data. Otherwise, or to fill missing case families, we generate our own.
+- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Whole-scenario splitting and the single test run apply to public data too. This permission is about test data; recording real testers during the dashboard task is a separate question (see the Evaluation Plan, section 4).

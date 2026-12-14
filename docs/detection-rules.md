@@ -53,7 +53,7 @@ When a chain escalates, the open alert is **upgraded** (rule, priority and expla
 
 ## Common behaviour
 
-These conventions are **proposed** and must be agreed by the detection and data owners before the rules are built. The ML features use the same outcome definition.
+These conventions were **agreed on 14 December 2026**. The ML features use the same outcome definition.
 
 - **Unsuccessful attempt** means `result` is `failure` or `rate_limited`, in every rule. A `rate_limited` attempt was blocked before the password was checked, so it shows continued attempts, not a wrong password. Counting it keeps guessing visible after the portal's rate limiter starts blocking it.
 - **Sliding window.** For a rule checked at event time *t*, the window holds events with a timestamp after *t* − 10 minutes and up to and including *t*. An event exactly 10 minutes before *t* is outside.
@@ -92,7 +92,7 @@ Every rule is tested with a case one below the threshold, exactly at it, just ou
 | Likely false alert | Several employees on the same office network mistyping at the start of the day. The context-aware priority handles this case (see the architecture). |
 | Likely miss | An attacker who rotates sources so that each one stays below four accounts. |
 | Explanation | `Failed sign-ins on 5 accounts from 203.0.113.25 between 09:01 and 09:07, 2 of them unknown accounts.` |
-| Priority | Medium. Lowered to Low only when every affected account is known and familiar with the source (see the [architecture](architecture.md#context-aware-priority-r2) for the proposed familiarity criterion). Returns to Medium if an unfamiliar account joins while it is open. *(optional)* Upgraded to R4 if an unfamiliar success follows. |
+| Priority | Medium. Lowered to Low only when every affected account is known and familiar with the source (see the [architecture](architecture.md#context-aware-priority-r2) for the agreed familiarity criterion). Returns to Medium if an unfamiliar account joins while it is open. *(optional)* Upgraded to R4 if an unfamiliar success follows. |
 
 ## R3 Repeated failures, then a success
 

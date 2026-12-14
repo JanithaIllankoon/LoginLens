@@ -117,7 +117,7 @@ Full definitions, assumptions, likely false alerts and misses for each rule are 
 
 R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's optional extensions. Windows and thresholds are starting values, tuned on the validation scenarios and frozen before the held-out test set is used.
 
-### Rule conventions (proposed, to be agreed with the detection and data owners)
+### Rule conventions (agreed 14 December 2026)
 
 - **Unsuccessful attempt** means `result` is `failure` or `rate_limited`, in every rule and in the ML features. A `rate_limited` attempt was blocked before the password was checked, so it shows continued attempts, not a wrong password.
 - **Window.** For a rule checked at event time *t*, the window holds events with a timestamp after *t* − 10 minutes and up to and including *t*. An event exactly 10 minutes earlier is outside.
@@ -153,7 +153,7 @@ The evaluation script loads each scenario into a fresh in-memory SQLite database
 After R2 raises an alert, the engine checks each affected account's earlier successful sign-ins from the same source, before the alert window starts.
 
 - **Familiar** means a known account with at least 2 successful sign-ins from that source, on at least 2 different UTC dates, in the 14 days immediately before the R2 window start. The history interval includes its first instant and excludes the window start and everything after it. Repeated days separate routine use from one busy session.
-  - *Status: proposed.* The Evaluation Plan draft used 3 successes in 30 days. The audit of 14 December 2026 recommends this two-day rule. Once the team confirms it, the same value is recorded here, in the Evaluation Plan, FR19, OD2 and DP5, in the scenario generator and in the dashboard explanation.
+  - *Agreed 14 December 2026* ([D-14](decisions.md#d-14-familiarity-criterion)), replacing the Evaluation Plan draft's 3 successes in 30 days. The same value is used in the Evaluation Plan, FR19, OD2 and DP5, the scenario generator and the dashboard explanation.
 - Accounts that don't exist in the portal (`account_known` is `false`) are never familiar.
 - If **every** affected account is familiar, the alert is shown as **Low** with the reason, for example `All 4 accounts signed in successfully from this source on at least 2 days in the past 14 days.`
 - If history is limited or mixed, the priority stays **Medium** and the reason says which accounts were unfamiliar.
@@ -238,7 +238,7 @@ The Isolation Forest experiment runs separately on saved synthetic data, not ins
 - **Units.** One scored unit is a non-empty (scenario, source, UTC five-minute bucket). Buckets include their start and exclude their end, so 09:05 belongs to 09:05–09:10.
 - **Labels.** A window is suspicious if at least one event in it was generated with suspicious intent. Other windows are normal, even inside a suspicious scenario. Earlier history seeded for context is used for lookups but never scored. Labels, split and scenario metadata are never sent through the API or used as features.
 - **Features.** Per window: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
-- **Mapping rules to windows (decision time).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
+- **Mapping rules to windows (decision time, agreed 14 December 2026).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
 - **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, in a fresh in-memory database per scenario. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
 - **Split.** Complete scenarios are split into training, validation and test sets. Isolation Forest trains on normal windows from the training set. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
 - **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest (and R1–R5 if built), plus a paired table showing which windows each method flagged.
@@ -250,9 +250,7 @@ The context-aware priority is evaluated separately: the original and adjusted pr
 ## Open decisions
 
 - Final windows and thresholds, after the validation runs.
-- The familiarity criterion: proposed two successes on two UTC dates in 14 days, to be confirmed before testing.
-- The rule conventions above (unsuccessful outcome, window edges, ties, R3 reset).
-- The scoring map: proposed decision-time mapping.
-- Event format details: UUID version, account normalisation and timestamp precision (see [event format](event-format.md)).
 - *(optional)* Working hours for the Outside working hours flag (currently 07:00 to 19:00 Perth time, Monday to Friday).
-- Event format additions (`rate_limited`, `account_known`) need agreement from the portal and monitoring API owners.
+- `account_known` in the event format still needs agreement from the portal and monitoring API leads.
+
+Settled on 14 December 2026: the familiarity criterion, the rule conventions, decision-time scoring, the event format details, optional extensions and sending events outside sign-in. See the [decision log](meetings.md#team-decisions).

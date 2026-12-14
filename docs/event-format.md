@@ -28,7 +28,7 @@ Content-Type: application/json
 | Field | Type | Rules |
 |---|---|---|
 | `event_id` | string | UUID version 4 created by the portal (`uuid.uuid4()`), in lowercase canonical form. Unique per attempt; used to drop duplicates. |
-| `account_id` | string | The account the attempt was made against. For usernames that don't exist, send the attempted username so attacks on unknown accounts stay visible. Proposed normalisation: the portal trims leading and trailing spaces and lowercases the username once, before both the account lookup and the event, so `EMP-0042` and `emp-0042` are one account. The API stores the value as received. |
+| `account_id` | string | The account the attempt was made against. For usernames that don't exist, send the attempted username so attacks on unknown accounts stay visible. Normalisation (agreed 14 December 2026): the portal trims leading and trailing spaces and lowercases the username once, before both the account lookup and the event, so `EMP-0042` and `emp-0042` are one account. The API stores the value as received. |
 | `account_known` | boolean | `true` if `account_id` exists in the portal, `false` otherwise. The monitoring app has no access to `portal.db`, so this is how it knows. Used for the Unknown account flag and the familiarity check. |
 | `timestamp` | string | UTC, ISO 8601, ending in `Z`, in whole seconds (`YYYY-MM-DDTHH:MM:SSZ`), so every producer uses the same precision. |
 | `result` | string | `success`, `failure` or `rate_limited`. Use `rate_limited` when Flask-Limiter blocks the attempt before the password is checked; the portal's `429` handler must still write the event. R1 counts `failure` and `rate_limited` together. |
@@ -50,7 +50,7 @@ The API rejects an event with `400` if any of these fail. Nothing is stored.
 | `source` | A valid IPv4 or IPv6 address (`ipaddress.ip_address`). |
 | Whole body | Valid JSON, at most 4 KB, no fields other than the six above. |
 
-`account_known` and `rate_limited` were added for the detection rules (see [detection-rules.md](detection-rules.md)). The portal and monitoring API owners still need to agree to them, together with the proposed UUID version, account normalisation and timestamp precision above.
+`account_known` and `rate_limited` were added for the detection rules (see [detection-rules.md](detection-rules.md)). `rate_limited`, the UUID version, account normalisation and timestamp precision were agreed on 14 December 2026. The portal and monitoring API leads still need to confirm `account_known`.
 
 The demo replay script sends development fixtures in exactly this format through the same endpoint and token, using each fixture's own timestamps and sources. It sends only the six fields. Labels and split stay in the offline files, and labelled evaluation scenarios are never replayed through the API.
 
