@@ -1,6 +1,10 @@
 # Deployment and HTTPS demo
 
-This is how LoginLens runs for development and the Week 10 demo, and how we show that traffic between the two apps is encrypted. The supervisor's brief asks for "a documented way to demonstrate encrypted communication between the Flask applications"; this page is that.
+This is how LoginLens runs for development and the Week 10 demo, and how we show that traffic between the two apps is encrypted and authenticated. The supervisor's brief asks for "a documented way to demonstrate encrypted communication between the Flask applications"; this page is that.
+
+The brief names Caddy as one option for HTTPS. Using it is the team's implementation choice (see [D-07](decisions.md#d-07-caddy-for-https)). This page is a plan: none of it has been set up yet.
+
+**The one-machine layout below is the assessed path.** All demo evidence is captured on it.
 
 ## Layout on one machine
 
@@ -23,7 +27,7 @@ Browser ──HTTPS──► Caddy :8444 ──HTTP on loopback──► portal 
 Browser ──HTTPS──► Caddy :8443 ──HTTP on loopback──► monitor 127.0.0.1:5002
 ```
 
-The hop from Caddy to Flask is plain HTTP, but it never leaves the machine (loopback only). Every connection that crosses a process boundary from outside uses TLS.
+Exactly two hops are plain HTTP: Caddy :8444 → portal `127.0.0.1:5001`, and Caddy :8443 → monitor `127.0.0.1:5002`. Both stay on the loopback interface and never leave the machine. Every other connection, including the portal's outbox sender posting events to `https://localhost:8443`, uses TLS with certificate verification.
 
 ## Caddy configuration
 
@@ -77,21 +81,31 @@ Each app first checks that the request carries `X-LoginLens-Proxy` matching `PRO
 4. Start Caddy with the `Caddyfile`.
 5. Open `https://localhost:8444` (portal) and `https://localhost:8443` (dashboard).
 
-## Running on two machines
+## Running on two machines (fallback, not assessed)
 
-If the portal and the monitoring app run on different laptops for the demo, Caddy runs on the monitoring machine. Its site address becomes the machine's LAN address, for example `https://192.168.1.20:8443` with `tls internal`. Copy that machine's `root.crt` to the portal machine and point `MONITOR_CA_BUNDLE` at it. The one-machine layout is the default.
+Use this only if the one-machine layout cannot be used. Each machine then needs its own Caddy:
+
+- **Monitoring machine:** Caddy serves the monitor on its LAN address, for example `https://192.168.1.20:8443` with `tls internal`, and forwards to `127.0.0.1:5002`.
+- **Portal machine:** Caddy still serves the portal on `https://localhost:8444` and forwards to `127.0.0.1:5001` over loopback. Copy the monitoring machine's `root.crt` here and point `MONITOR_CA_BUNDLE` and `MONITOR_API_URL` at the monitoring machine.
+
+Each machine needs its own `PROXY_SECRET` check, and the event source becomes the portal user's address on that machine. Any evidence captured this way is labelled as the fallback layout in the report.
 
 ## Demonstrating encryption
 
-Run these in the demo, in this order. Each one produces evidence for the report.
+Run these in the demo, in this order. Each one produces evidence for the report. A TLS handshake on its own does not prove an event was accepted, so demos 2 and 3 tie the encrypted request to a stored record.
 
 | # | Demo | What it shows |
 |---|---|---|
 | 1 | `curl -v --cacert <root.crt> https://localhost:8443/api/events` | The TLS 1.3 handshake, and a certificate issued by Caddy Local Authority. |
-| 2 | Wireshark on the loopback adapter (Npcap Loopback on Windows), filter `tcp.port == 8443`, then send a login | Only TLS "Application Data" records. Follow TCP Stream shows no readable JSON, account IDs or token. |
-| 3 | Same capture with filter `tcp.port == 5002` | The decrypted JSON on the Caddy-to-Flask hop. This shows where TLS ends and why that hop is kept on loopback. |
-| 4 | Point `MONITOR_CA_BUNDLE` at a wrong certificate and sign in | The portal refuses the connection (certificate check fails), and the event stays `pending` in the outbox. This also demonstrates a visible delivery failure. |
-| 5 | `curl` to `/api/events` with no token, then a wrong token | `401 Unauthorized` both times. |
-| 6 | `curl http://127.0.0.1:5002/api/events`, skipping Caddy | `403 Forbidden`, because the proxy secret header is missing. |
+| 2 | Sign in once on the portal. Show the outbox row as `sent` and its `event_id` | A real sign-in produced an event and the verified POST was accepted (`201`). |
+| 3 | Look up that `event_id` in `monitor.db` | The same event is stored once in the monitoring database. |
+| 4 | Wireshark on the loopback adapter (Npcap Loopback on Windows), filter `tcp.port == 8443`, during demo 2 | Only TLS "Application Data" records. Follow TCP Stream shows no readable JSON, account IDs or token. |
+| 5 | Same capture with filter `tcp.port == 5002` | The decrypted JSON on the Caddy-to-Flask hop. This shows where TLS ends and why that hop is kept on loopback. |
+| 6 | Point `MONITOR_CA_BUNDLE` at a wrong certificate and sign in | The sign-in still completes, the sender's connection is refused (certificate check fails), and the event stays `pending` in the outbox with the error. This also demonstrates a visible delivery failure. |
+| 7 | `curl` to `/api/events` with no token, then a wrong token | `401 Unauthorized` both times, and nothing is stored. |
+| 8 | `curl` a valid token with an invalid field (for example `"result": "maybe"`) | `400 Bad Request`, and nothing is stored. |
+| 9 | `curl http://127.0.0.1:5002/api/events`, skipping Caddy | `403 Forbidden`, because the proxy secret header is missing. |
 
-Screenshots of 1, 2 and 4 go into the report's security evidence section.
+Screenshots of 1, 2, 3, 4 and 6 go into the report's security evidence section.
+
+**Handling the evidence.** Redact the service token, proxy secret and session cookies from every screenshot and terminal output before it goes into the report. Raw capture files (`.pcapng`) stay on the demo machine and are not submitted, because the loopback capture in demo 5 contains readable event data and headers.

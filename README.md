@@ -4,60 +4,86 @@
 
 # LoginLens
 
-**Employee login security monitoring with explainable alerts.**
+**Design and Evaluation of an Employee Login Security Monitoring System Using Rule-Based Detection and Machine Learning**
 
-LoginLens watches employee sign-ins and helps an administrator decide whether a suspicious login needs action. An employee portal sends every login attempt to a monitoring app. Detection rules look for suspicious patterns, and each alert comes with the reason it fired and the login events behind it on a timeline. The administrator reviews the evidence and records a decision.
+LoginLens is the product name. The title above is the formal project title recommended by the supervisor.
 
-> CSG3101 Applied Project, Group 9, Edith Cowan University (2026). Status: in development.
+**Goal.** Develop and evaluate a prototype that records synthetic employee sign-ins, explains suspicious activity to administrators and compares rule-based detection with an offline Isolation Forest on the same unseen cases.
 
-## Features
+An employee portal sends every login attempt to a monitoring app. Detection rules look for suspicious patterns, and each alert comes with the reason it fired and the login events behind it on a timeline. The administrator reviews the evidence and records a decision.
 
-| Component | What it does |
+> CSG3101 Applied Project, Group 9, Edith Cowan University (2026). Supervisor: Kavindu Yakupitiya.
+>
+> **Status: design stage.** The documents in `docs/` describe the planned system. The `portal/`, `monitor/`, `ml/`, `scenarios/` and `tests/` folders contain only READMEs so far. There is no runnable code, test suite, saved scenario, fitted model or measured result yet. Features below describe what will be built, not what exists.
+
+## Scope
+
+### Core (committed)
+
+| Component | What it will do |
 |---|---|
 | **Employee portal** | Test employee registration and sign-in with Argon2id password hashing, session management and rate limiting. Every attempt becomes a login event. Passwords and session secrets never reach the logs. |
 | **Monitoring API** | Receives login events as JSON over HTTPS, checks a service token and required fields, stores each event ID once and makes delivery failures visible. |
-| **Detection rules** | Five rules: repeated failures on one account, failures across several accounts from one source, and repeated failures followed by a success, plus two of our own: a password spray followed by an unfamiliar success, and successful sign-ins from several sources at once. Each rule has a defined time window and threshold, each alert links to its supporting events, and context flags (outside working hours, dormant account, unknown account, new source) add evidence. See [docs/detection-rules.md](docs/detection-rules.md). |
-| **Context-aware priority** | Uses earlier successful logins from the same source to lower the priority of familiar shared-network activity, while keeping every alert available for review. |
+| **Detection rules R1–R3** | The three rules set by the supervisor: repeated failures on one account (R1), failures across several accounts from one source (R2), and repeated failures followed by a success (R3). Each rule has a defined time window and threshold, and each alert links to its supporting events. See [docs/detection-rules.md](docs/detection-rules.md). |
+| **Context-aware priority (R2)** | Uses earlier successful logins from the same source to lower the priority of familiar shared-network activity, while keeping every alert available for review. |
 | **Admin dashboard** | Admin-only access, filterable login history, an alert queue, a chronological evidence timeline, and Reviewed or Dismissed decisions saved with the reviewer, time and note. |
-| **Offline ML experiment** | An Isolation Forest model trained on synthetic normal activity and scored against the rules on the same held-out scenarios (precision, recall, false alerts, missed detections). |
+| **Offline ML experiment** | One Isolation Forest model, run by a standalone Python script on saved synthetic data, trained on normal activity and compared with R1–R3 on the same held-out windows. It never affects the live app. |
+
+### Optional extensions (only once the core works)
+
+These are Group 9 ideas. They are not part of the core plan unless the team and supervisor agree to bring them into scope, and a three-rule build satisfies every core requirement without them.
+
+- **R4** Spray, then an unfamiliar success: possible escalation of an open R2 alert.
+- **R5** Successful sign-ins from several sources at once.
+- **Context flags** (outside working hours, dormant account, unknown account, new source) shown as extra evidence on an alert.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     E([Employee]) -->|HTTPS| P[Employee portal<br/>Flask]
-    P --- PDB[(portal.db)]
+    P --- PDB[(portal.db<br/>SQLite)]
     P -->|JSON login event<br/>HTTPS + service token| API
-    SR[Scenario replay] -->|same API| API
+    SR[Demo replay<br/>development fixtures only] -->|same API, six fields only| API
 
-    subgraph M[Monitoring app · Flask]
-        API[Monitoring API] --> MDB[(monitor.db)]
-        API --> R[Detection engine<br/>R1 to R5]
-        R --> PR[Priority and context flags]
-        PR --> MDB
-        MDB --> D[Admin dashboard]
+    subgraph LIVE[Live system]
+        subgraph M[Monitoring app · Flask]
+            API[Monitoring API] --> MDB[(monitor.db<br/>SQLite)]
+            API --> R[Detection engine<br/>R1–R3 required<br/>R4–R5 optional]
+            R --> PR[R2 priority<br/>optional context flags]
+            PR --> MDB
+            MDB --> D[Admin dashboard]
+        end
     end
 
     A([Administrator]) -->|HTTPS + admin sign-in| D
-    S[(Synthetic scenarios)] --> SR
-    S -.-> ML[Offline evaluation<br/>rules vs Isolation Forest]
-    R -. same rule code .-> ML
+
+    subgraph OFF[Offline evaluation, never in the live path]
+        S[(Labelled synthetic<br/>scenarios)] --> ML[Evaluation script<br/>rules vs Isolation Forest]
+    end
+    R -. same rule code, imported .-> ML
 ```
 
 | Document | Contents |
 |---|---|
 | [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) diagrams) |
-| [Detection rules](docs/detection-rules.md) | R1 to R5, context flags, and the ideas we considered |
+| [Detection rules](docs/detection-rules.md) | R1–R3, optional R4–R5 and context flags, and the ideas we considered |
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
-| [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted |
+| [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |
+| [Evaluation Plan](docs/LoginLens%20Evaluation%20Plan.docx) | The single evaluation protocol: detection comparison, priority evaluation and dashboard task. Other documents refer to it. |
 | [Requirements traceability](docs/traceability.md) | Each supervisor requirement mapped to the design and its evidence |
 | [Design decisions](docs/decisions.md) | What we chose, what we rejected and why |
+| [Meetings and decision log](docs/meetings.md) | Supervision meetings, attendance and dated team decisions |
 | [Dashboard wireframes](docs/diagrams/dashboard-wireframes.png) | Admin dashboard screens and navigation ([draw.io source](docs/diagrams/dashboard-wireframes.drawio)) |
 
 ## Research questions
 
+These are the supervisor's two questions. They are the questions the project answers.
+
 1. How well do the three rules detect suspicious login activity, and what additional patterns or false alerts does Isolation Forest produce under the same test conditions?
 2. Can past login history help prioritise alerts from shared networks while keeping suspicious cases visible for review?
+
+The dashboard evaluation is a usability check of task performance (can an administrator find, explain and save a justified decision without coaching), not a third research question. It does not claim that one interface causes better decisions than another.
 
 ## Tech stack
 
@@ -65,45 +91,53 @@ flowchart LR
 |---|---|
 | Frontend | Jinja2, HTML, Bootstrap, JavaScript (Chart.js optional) |
 | Backend and database | Python, Flask, SQLite (`sqlite3`), one database per app |
-| Networking | REST, JSON, HTTPS, `requests`, Caddy |
-| Security | Flask-Login, argon2-cffi, Flask-Limiter, Flask-WTF (CSRF protection) |
-| Machine learning | scikit-learn (Isolation Forest) |
+| Networking | REST, JSON, HTTPS, `requests`, Caddy (the team's choice; the brief lists it as one option) |
+| Security | Flask-Login, argon2-cffi, Flask-Limiter, Flask-WTF (CSRF protection, a team addition) |
+| Machine learning | scikit-learn (Isolation Forest) in a standalone Python script; pandas optional |
 | Testing | pytest, Flask test client |
 
 ## Repository layout
 
 ```
 LoginLens/
-├── portal/       Employee portal (registration, sign-in, event sending)
-├── monitor/      Monitoring API, detection rules, priority and admin dashboard
-├── ml/           Offline Isolation Forest experiment and evaluation
-├── scenarios/    Labelled synthetic login scenarios
-├── tests/        pytest suites for both apps
-├── docs/         Architecture, event format and design notes
-└── branding/     Logo, icons and colour palette
+├── portal/       Employee portal (registration, sign-in, event sending)          planned
+├── monitor/      Monitoring API, detection rules, priority and admin dashboard   planned
+├── ml/           Offline Isolation Forest evaluation script                      planned
+├── scenarios/    Labelled synthetic scenarios and demo fixtures                  planned
+├── tests/        pytest suites for both apps                                     planned
+├── docs/         Architecture, event format, evaluation and design notes         drafted
+└── branding/     Logo, icons and colour palette                                  done
 ```
 
 ## Getting started
 
-Setup instructions will be added as the portal and monitoring app are built. Configuration is read from environment variables; copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
+Not available yet. Setup instructions will be written and checked on a second machine once the apps exist. Configuration will be read from environment variables; copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
+
+## Evidence archive
+
+Generated results are git-ignored (`ml/output/`, databases, model files) so they are not committed by accident. They still have to be handed over. The frozen scenarios, split manifest, run settings, raw outputs and final tables will be kept in an agreed shared archive, linked from here. **Archive location: to be agreed.**
 
 ## Milestones
 
-| Weeks | Goal |
-|---|---|
-| 1–3 | Architecture, event format and ownership agreed. One event travels from the portal to the monitoring database over the authenticated connection. |
-| 4–6 | Three rules implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. |
-| 7–8 | Isolation Forest trained. Both methods evaluated on held-out scenarios. Priority and usability evaluations run. |
-| 9–10 | Integration issues resolved, report completed, working prototype demonstrated. |
+Week numbers follow the supervisor's brief. Calendar dates are added once the team agrees them.
+
+| Weeks | Goal | Target date |
+|---|---|---|
+| 1–3 | Architecture, event format and ownership agreed. One authenticated event travels from a real portal sign-in to the monitoring database: the attempt, its outbox record and the matching monitor row. | To be agreed |
+| 4–6 | Three rules and R2 priority implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. | To be agreed |
+| 7–8 | Isolation Forest trained. Both methods evaluated once on held-out scenarios. Priority evaluation run. Usability work run as permitted. | To be agreed |
+| 9–10 | Integration issues resolved, report completed, viva rehearsed, working prototype demonstrated. | To be agreed |
 
 ## Team
 
-| Area | Responsibility |
-|---|---|
-| Portal | Employee portal, authentication and session handling |
-| Monitoring API | Event API, HTTPS setup and event storage |
-| Detection | Detection rules, event correlation, alert generation and prioritisation |
-| Dashboard | Dashboard, investigation timeline and review workflow |
-| Data and ML | Synthetic data, ML experiment and results analysis |
+Five areas from the supervisor's brief. Each lead checks their interface with the reviewer from the connecting area.
+
+| Area | Responsibility | Lead | Interface reviewer |
+|---|---|---|---|
+| Portal | Employee portal, authentication and session handling | To be confirmed | Monitoring API lead |
+| Monitoring API | Event API, HTTPS setup and event storage | To be confirmed | Portal lead, Detection lead |
+| Detection | Detection rules, event correlation, alert generation and prioritisation | To be confirmed | Monitoring API lead, Dashboard lead |
+| Dashboard | Dashboard, investigation timeline and review workflow | To be confirmed | Detection lead |
+| Data and ML | Synthetic data, ML experiment and results analysis | To be confirmed | Detection lead |
 
 All login data in this project is synthetic. LoginLens is a university prototype and has not been hardened for production use.

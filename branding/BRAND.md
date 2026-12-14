@@ -43,13 +43,33 @@ Contrast on white: black 19.8:1, graphite 6.7:1, red 5.9:1 (white on red is also
 
 ## Status in the dashboard
 
-Red means "needs attention" and nothing else. It is never used for decoration in the dashboard. Statuses are told apart by fill as well as colour, so they still read correctly in greyscale and for colour-blind users.
+Red means "needs attention" and nothing else. It is never used for decoration in the dashboard. Badges are told apart by fill as well as colour, and always carry their text label, so they still read correctly in greyscale and for colour-blind users.
+
+**Priority and status are separate.** Priority says how urgent an alert is. Status says where it is in the review workflow. A Low alert is still Pending until someone reviews it. They are shown in separate columns and never combined into one badge.
+
+### Priority
+
+| Priority | Style | Meaning |
+|---|---|---|
+| High | **Solid red** badge, white text | Review first |
+| Medium | **Red outline** badge, red text | Default for R1 and R2 |
+| Low | **Grey outline** badge, graphite text | Familiar shared network (R2 only). Still in the queue and reviewable |
+
+### Status
 
 | Status | Style | Meaning |
 |---|---|---|
-| Needs review | **Solid red** badge, white text | Suspicious, normal or high priority |
-| Lower priority | **Red outline** badge, red text | Familiar shared network, still reviewable |
+| Pending | **Black outline** badge, black text | No decision saved yet |
 | Reviewed | **Solid black** badge, white text | Decision saved, action taken |
-| Dismissed | **Grey outline** badge, graphite text | Decision saved, no action |
-| Failed login | Red square marker | Timeline event |
-| Successful login | Black square marker | Timeline event |
+| Dismissed | **Paper grey fill** badge, graphite text | Decision saved, no action |
+
+### Timeline markers
+
+| Marker | Style |
+|---|---|
+| Failed or rate-limited login | Red square marker |
+| Successful login | Black square marker |
+
+### Default queue order
+
+Pending alerts first, ordered High, Medium, then Low, newest first within each priority. Reviewed and dismissed alerts follow, newest first. A Low alert is never hidden or filtered out by default, and an alert whose priority changes moves to its new place the next time the queue loads.

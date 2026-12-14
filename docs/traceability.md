@@ -1,65 +1,88 @@
 # Requirements traceability
 
-Every requirement from the supervisor's project brief and the first supervision meeting summary, where the design meets it, and the evidence that will prove it. Update **Status** as work progresses: Designed → Built → Tested.
+Every requirement from the supervisor's project brief and the first supervision meeting summary, where the design meets it, and the evidence that will prove it. Team-added Must requirements are listed at the end so they have evidence too.
+
+- **IDs.** Trace rows use an `S-` prefix (supervisor) or `G-` prefix (Group 9). Implementation tasks in the Implementation Plan keep their own IDs (P1, A2, M1 …), so trace `S-M1` (the model) and task `M1` (the generator) are never confused. The Requirements Specification's Trace column uses these IDs.
+- **Status.** Designed → Built → Tested. Every row is still **Designed**: nothing has been built.
+- **Evidence link.** Filled in with a link to the test, screenshot, file or result once it exists. Empty means no evidence yet.
+- **Owner.** The area lead in the [README](../README.md#team). Names are added once the team confirms them.
 
 ## Employee portal
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, then sign in, with the Flask test client | Portal | Designed |
-| P2 | Argon2id password hashing | `users.password_hash` via argon2-cffi | Test: the stored hash starts with `$argon2id$` | Portal | Designed |
-| P3 | Session management | Flask-Login, cookie flags in [architecture](architecture.md#application-security) | Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Designed |
-| P4 | Rate limiting of repeated attempts | Flask-Limiter; blocked attempts become `rate_limited` events | Test: the attempt over the limit returns `429` and an event is still written | Portal | Designed |
-| P5 | Record successes and failures with event ID, account, UTC timestamp, result and source | [event-format.md](event-format.md) | Test: every attempt produces an event that matches the format | Portal | Designed |
-| P6 | Keep passwords and session secrets out of logs | Event format rule, no secrets in payloads or log lines | Test: event payloads and log output contain no password, hash, session ID or token | Portal | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, sign in and sign out with the Flask test client | Portal | Designed | |
+| S-P2 | Argon2id password hashing | `users.password_hash` via argon2-cffi | Test: the stored hash starts with `$argon2id$` | Portal | Designed | |
+| S-P3 | Session management | Flask-Login, cookie flags in [architecture](architecture.md#application-security) | Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Designed | |
+| S-P4 | Rate limiting of repeated attempts | Flask-Limiter; blocked attempts become `rate_limited` events | Test: the attempt over the limit returns `429` and an event is still written | Portal | Designed | |
+| S-P5 | Record successes and failures with event ID, account, UTC timestamp, result and source | [event-format.md](event-format.md) | Test: a success, a failure and a blocked attempt each produce one event with exactly the six fields | Portal | Designed | |
+| S-P6 | Keep passwords and session secrets out of logs | Event format rule, no secrets in payloads or log lines | Test: event payloads and log output contain no password, hash, session ID or token | Portal | Designed | |
 
 ## Event transmission and storage
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| A1 | Send events as JSON over HTTPS | Caddy with local CA, certificate checked against `MONITOR_CA_BUNDLE` | [Deployment demos](deployment.md#demonstrating-encryption) 1 and 2 | Monitoring API | Designed |
-| A2 | Service token stored in an environment variable | `SERVICE_TOKEN` in `.env` | `.env.example`; `.env` is git-ignored | Monitoring API | Designed |
-| A3 | Validate the token and event fields | API checks, constant-time token comparison | Tests: wrong or missing token gives `401`; a bad field gives `400` | Monitoring API | Designed |
-| A4 | Save each event once per event ID | `events.event_id` primary key | Test: sending the same event twice gives `201`, then `200`, and one stored row | Monitoring API | Designed |
-| A5 | Make delivery failures visible | Portal outbox with status and retry count | Test: monitor stopped → event stays `pending`; deployment demo 4 | Portal + Monitoring API | Designed |
-| A6 | A separate SQLite database for each app | `portal.db`, `monitor.db` | Architecture diagram | Monitoring API | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-A1 | Send events as JSON over HTTPS | Caddy with local CA, certificate checked against `MONITOR_CA_BUNDLE` | [Deployment demos](deployment.md#demonstrating-encryption) 1 to 4: handshake, verified POST, matching stored ID, encrypted capture | Monitoring API | Designed | |
+| S-A2 | Service token stored in an environment variable | `SERVICE_TOKEN` in `.env` | `.env.example`; `.env` is git-ignored | Monitoring API | Designed | |
+| S-A3 | Validate the token and event fields | API checks, constant-time token comparison | Tests and deployment demos 7 and 8: wrong or missing token gives `401`; a bad field gives `400`; nothing stored | Monitoring API | Designed | |
+| S-A4 | Save each event once per event ID | `events.event_id` primary key, explicit duplicate check | Test: the same event twice gives `201`, then `200`, and one stored row; the same ID with changed contents gives `409` | Monitoring API | Designed | |
+| S-A5 | Make delivery failures visible | Portal outbox with status and retry count, separate sender | Test: monitor stopped → event stays `pending`, sign-in still completes; deployment demo 6 | Portal + Monitoring API | Designed | |
+| S-A6 | A separate SQLite database for each app | `portal.db`, `monitor.db` | Architecture diagram; both files present after `flask init-db` | Monitoring API | Designed | |
+| S-A7 | First event transfer early (Weeks 1–3 milestone) | Implementation task I2 | A real portal attempt, its outbox row and the matching monitor row, with the date it first worked recorded in the [decision log](meetings.md) | Portal + Monitoring API | Designed | |
 
 ## Detection and priority
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| D1 | Repeated failures for one account, with a justified window and threshold | R1 in [detection-rules.md](detection-rules.md) | Unit tests: one attempt below the threshold gives no alert; at the threshold gives an alert | Detection | Designed |
-| D2 | Failures against multiple accounts from one source | R2 | Unit tests as D1 | Detection | Designed |
-| D3 | Repeated failures followed by a success for the same account | R3, escalating R1 | Unit tests as D1, plus 5 failures then a success gives exactly one alert, upgraded from R1 to R3, with all 6 events linked; 3 failures then a success gives one R3 alert and no R1 alert | Detection | Designed |
-| D4 | Store an explanation and the supporting events when a rule triggers | `alerts.explanation`, `alert_events` | Test: each alert has an explanation and at least one linked event | Detection | Designed |
-| D5 | Show the reason and priority for each applicable alert, using earlier logins to prioritise shared-network alerts | Context-aware priority for R2, `priority_reason` | Priority evaluation (E1) | Detection | Designed |
-| D6 | Explain what each rule assumes and how shared sources and typing errors cause false alerts | "Assumes" and "Likely false alert" rows in [detection-rules.md](detection-rules.md) | Report section | Detection | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-D1 | Repeated failures for one account, with a justified window and threshold | R1 in [detection-rules.md](detection-rules.md) | Unit tests: one below, exactly at, just outside the window, tied timestamps | Detection | Designed | |
+| S-D2 | Failures against multiple accounts from one source | R2 | Unit tests as S-D1 | Detection | Designed | |
+| S-D3 | Repeated failures followed by a success for the same account | R3, escalating R1 | Unit tests as S-D1, plus: 3 failures then a success gives one direct R3 alert with 4 events and no R1; 5 failures then a success gives exactly one alert, upgraded from R1 to R3, with all 6 events linked; a success in between resets the R3 count | Detection | Designed | |
+| S-D4 | Store an explanation and the supporting events when a rule triggers | `alerts.explanation`, `alert_events`, `rule_triggers` | Test: each alert has an explanation and links **exactly** the expected `event_id`s; a closed alert is not changed by later events; a gap longer than the window opens a new alert | Detection | Designed | |
+| S-D5 | Show the reason and priority for each applicable alert, using earlier logins to prioritise shared-network alerts | Context-aware priority for R2, `priority_reason`, `r2_decisions` | Tests for familiar, unfamiliar, mixed and unknown histories; priority evaluation (S-E1) | Detection | Designed | |
+| S-D6 | Explain what each rule assumes and how shared sources and typing errors cause false alerts | "Assumes" and "Likely false alert" rows in [detection-rules.md](detection-rules.md) | Report section | Detection | Designed | |
 
 ## Administrator dashboard
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| B1 | Administrator-only access with role checks | `dashboard_users.role`, check on every admin route | Test: a `role = employee` account gets `403` | Dashboard | Designed |
-| B2 | Searchable or filterable login history | Events view | Demo | Dashboard | Designed |
-| B3 | Alert queue showing reason, time, priority and status, filterable by rule, status, account and date | Alert list view | Demo; usability test | Dashboard | Designed |
-| B4 | Alert detail with supporting events in time order and relevant login history | Evidence timeline from `alert_events`, context flags | Demo; usability test | Dashboard | Designed |
-| B5 | Mark Reviewed or Dismissed with a note; record who and when; show it when reopened | `reviews` table | Test: saving a review stores the reviewer and time, and the alert detail shows them | Dashboard | Designed |
-| B6 | Usability test: testers find a pending alert, explain it and save a justified decision without coaching; improve one part and repeat | Usability plan | Usability findings in the report | Dashboard | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-B1 | Administrator-only access with role checks | `dashboard_users.role`, check on every admin route | Test: a `role = employee` account gets `403` | Dashboard | Designed | |
+| S-B2 | Searchable or filterable login history | Events view (W3) | Test: each filter returns only matching rows; demo | Dashboard | Designed | |
+| S-B3 | Alert queue showing reason, time, priority and status, filterable by rule, status, account and date | Alert list view (W2) | Test: filters and default order (pending High, Medium, Low, newest first); a Low alert is still listed; an upgrade reorders it | Dashboard | Designed | |
+| S-B4 | Alert detail with supporting events in time order and relevant login history | Evidence timeline from `alert_events`, recent history per affected account | Test: events in time order; for a multi-account R2 the history shows which account each row belongs to | Dashboard | Designed | |
+| S-B5 | Mark Reviewed or Dismissed with a note; record who and when; show it when reopened | `reviews` table | Test: saving a review stores the reviewer, time and note, and the reopened alert shows all three; stale evidence triggers a warning | Dashboard | Designed | |
+| S-B6 | Testers find a pending alert, explain it and save a justified decision without coaching; improve one part and repeat | Evaluation Plan §4 | Written confirmation of what participant work the unit permits, then usability findings, or the agreed substitute inspection with the missing user evidence reported | Dashboard | Designed | |
 
 ## Offline machine learning
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| M1 | Isolation Forest in a Python script, trained on normal synthetic activity | `ml/` evaluation script | Script and saved results | Data and ML | Designed |
-| M2 | Features such as failure count, accounts attempted from a source and login frequency, in five-minute windows | [Offline experiment](architecture.md#offline-experiment) | Feature table in the report | Data and ML | Designed |
-| M3 | Labelled scenarios split by whole scenario into training, validation and test sets | `scenarios/` | Scenario files and split list | Data and ML | Designed |
-| M4 | Score both methods on the same windows: precision, recall, false alerts, missed detections; discuss a disagreement | Same detection engine run inside the evaluation script | Results tables for R1–R3, R1–R5 and Isolation Forest | Data and ML | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-M1 | Isolation Forest in a Python script, trained on normal synthetic activity | Standalone script in `ml/`, pinned dependencies | Script, saved settings and training row count | Data and ML | Designed | |
+| S-M2 | Features such as failure count, accounts attempted from a source and login frequency, in five-minute windows | Total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts per source window ([Evaluation Plan](LoginLens%20Evaluation%20Plan.docx)) | Feature table in the report | Data and ML | Designed | |
+| S-M3 | Labelled scenarios split by whole scenario into training, validation and test sets | `scenarios/`, split manifest | Scenario files, split manifest and the integrity checks in S-E6 | Data and ML | Designed | |
+| S-M4 | Score both methods on the same windows: precision, recall, false alerts, missed detections; discuss a disagreement | Same detection engine run inside the evaluation script, decision-time mapping | Results tables for R1–R3 and Isolation Forest (R1–R5 if built), paired agreement table, and a walked-through disagreement or the statement that none occurred | Data and ML | Designed | |
 
 ## Evaluation and delivery
 
-| ID | Requirement | Where in the design | Evidence | Owner | Status |
-|---|---|---|---|---|---|
-| E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | `base_priority` and `priority` stored side by side; `alert_changes` keeps each R2 decision even after an upgrade to R4 | Priority evaluation table | Detection | Designed |
-| E2 | One-run Week 10 demo: login → authenticated event → explained alert → saved review | Whole architecture | Live demo | All | Designed |
-| E3 | Source code with setup instructions, scenarios, experiment script and results, report | Repository layout | Final submission | All | Designed |
-| E4 | GitHub to track contributions, integration work and issues | Repository | Commit history and issues | All | Designed |
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| S-E1 | Compare original and context-aware priority on the same cases; count benign alerts moved down and suspicious alerts wrongly moved down | Original rows in `r2_decisions`, kept even after reassessment or an R4 upgrade | Priority evaluation table, including the familiar suspicious case and retention of every original R2 | Detection | Designed | |
+| S-E2 | One-run Week 10 demo: login → authenticated event → explained alert → saved review | Whole architecture, starting from a real portal attempt | Live demo, plus wrong token, non-admin denial, duplicate stored once and a visible outage | All | Designed | |
+| S-E3 | Source code with setup instructions, scenarios, experiment script and results, report | Repository layout, evidence archive | Final submission; setup checked on a second machine | All | Designed | |
+| S-E4 | GitHub to track contributions, integration work and issues | Repository | Commit history and issues | All | Designed | |
+| S-E5 | Fix the familiarity criterion before testing | [D-14](decisions.md#d-14-familiarity-criterion) (proposed) | Agreed criterion and date in the [decision log](meetings.md), copied to the Evaluation Plan, FR19, OD2 and DP5 | Detection | Designed | |
+| S-E6 | Dataset integrity: complete scenarios kept together, test set used once | Evaluation Plan §3 | Split manifest; checks for disjoint scenario groups and event IDs, no copied sequences, both classes present; dataset hashes recorded at the freeze | Data and ML | Designed | |
+| S-E7 | Improve one part of the dashboard and repeat the task with a comparable example | Evaluation Plan §4 | Description of the change and the repeat results, or the agreed substitute | Dashboard | Designed | |
+| S-E8 | Evidence handed over: frozen scenarios, settings, raw outputs and final tables | Evidence archive (location to be agreed) | Archive link in the README | Data and ML | Designed | |
+| S-E9 | In the viva, each member explains one implementation decision and shows their component working with the rest | Phase 5 of the Implementation Plan | Per-member decision and integration check, listed in the report | All | Designed | |
+
+## Team-added Must requirements
+
+| ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
+|---|---|---|---|---|---|---|
+| G-1 | CSRF protection on every state-changing form (NFR4) | Flask-WTF `CSRFProtect` | Test: a review POST without a token gets `400` and stores nothing | Dashboard, Portal | Designed | |
+| G-2 | Event-derived text always escaped (NFR6) | Jinja autoescaping, `\|tojson` | Test: `<script>` as `account_id` shows as text in the queue, detail and timeline | Dashboard | Designed | |
+| G-3 | Apps reachable only through Caddy, real client address (NFR7) | `127.0.0.1` binding, proxy secret, `ProxyFix(x_for=1)` | Test and deployment demo 9: direct call gets `403`; a forged `X-Forwarded-For` is ignored | Monitoring API | Designed | |
+| G-4 | One plain-sentence explanation per alert (NFR13) | Explanation templates | Test: every alert has a non-empty one-sentence explanation | Detection | Designed | |
+| G-5 | Synthetic data only, no labels on the wire (NFR18) | Scenario files, six-field API | Example payload and linked result with no labels or credentials; testers use fictional demo identities | Data and ML | Designed | |
+
+**Targets without evidence yet.** NFR11 (performance), NFR16 (accessibility) and NFR17 (portability) are Should requirements. They stay targets until a repeatable check exists: a timed detection run on 50,000 events, a contrast and keyboard check of the dashboard, and a run on each operating system.

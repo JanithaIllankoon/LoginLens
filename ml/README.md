@@ -1,7 +1,11 @@
 # Offline ML experiment
 
-Python script that groups login events into five-minute windows per source, trains Isolation Forest on normal windows, and scores it against the detection rules on the same held-out windows.
+Planned. No code yet.
 
-Reports precision, recall, false alerts and missed detections for both methods. Not used by the live dashboard.
+One standalone Python script (no notebook required) that groups labelled synthetic events into five-minute windows per source, trains Isolation Forest on normal training windows, and compares it with rules R1–R3 on the same held-out windows. Features: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
+
+Reports precision, recall, false alerts, missed detections and a paired table of where the methods agree and disagree. Not used by the live dashboard and never blocks a sign-in.
+
+The method is defined in the [Evaluation Plan](../docs/LoginLens%20Evaluation%20Plan.docx). Outputs in `ml/output/` are git-ignored and handed over through the evidence archive (see the [README](../README.md#evidence-archive)).
 
 Owner: data and ML lead.
