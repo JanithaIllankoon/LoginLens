@@ -8,6 +8,8 @@ The architecture is modelled in UML in one draw.io file, [diagrams/loginlens-arc
 
 ### Architecture diagram
 
+For the supervisor discussion, use the [high-level architecture](diagrams/high-level-architecture.png) and [full system flowchart](diagrams/full-system-flowchart.png). They show the separate outbox sender, R1–R3, review workflow and offline evaluation. Both have editable sources in draw.io format ([architecture](diagrams/high-level-architecture.drawio), [flowchart](diagrams/full-system-flowchart.drawio)). The [screen preview](supervisor-preview/README.md) shows how an administrator works through an alert.
+
 The one-page overview for the proposal: who uses the system, the three subsystems, and what depends on what (dashed arrow = depends on). Both apps are Flask with SQLite. The live system ends at the dashboard. The offline evaluation reuses the detection engine but never feeds back into the live app.
 
 ![LoginLens architecture diagram](diagrams/architecture-diagram.png)

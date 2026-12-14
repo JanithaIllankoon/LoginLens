@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1140" width="1640" height="1140" font-family="Arial, Helvetica, sans-serif" fill="#000000">
+<rect width="1640" height="1140" fill="#FFFFFF"/>
+<text x="820.0" y="46.8" font-size="25" text-anchor="middle" font-weight="bold">LoginLens - Overall Component Diagram</text>
+<rect x="160" y="120" width="480" height="700" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="400.0" y="154.0" font-size="20" text-anchor="middle">«subsystem»</text><text x="400.0" y="178.0" font-size="20" text-anchor="middle" font-weight="bold">Employee Portal</text>
+<rect x="605.0" y="132" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="600" y="137" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="600" y="147" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="280" y="230" width="240" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="400.0" y="270.8" font-size="17" text-anchor="middle">«component»</text><text x="400.0" y="291.1" font-size="17" text-anchor="middle" font-weight="bold">Authentication</text>
+<rect x="491.0" y="240" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="245" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="255" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="280" y="450" width="240" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="400.0" y="490.8" font-size="17" text-anchor="middle">«component»</text><text x="400.0" y="511.1" font-size="17" text-anchor="middle" font-weight="bold">Event Outbox</text>
+<rect x="491.0" y="460" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="465" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="475" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="280" y="680" width="240" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="400.0" y="720.8" font-size="17" text-anchor="middle">«database»</text><text x="400.0" y="741.2" font-size="17" text-anchor="middle" font-weight="bold">Portal Database</text>
+<rect x="491.0" y="690" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="695" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="486" y="705" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="880" y="120" width="640" height="700" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1200.0" y="154.0" font-size="20" text-anchor="middle">«subsystem»</text><text x="1200.0" y="178.0" font-size="20" text-anchor="middle" font-weight="bold">Monitoring App</text>
+<rect x="1485.0" y="132" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1480" y="137" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1480" y="147" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="920" y="230" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1020.0" y="270.8" font-size="17" text-anchor="middle">«component»</text><text x="1020.0" y="291.1" font-size="17" text-anchor="middle" font-weight="bold">Event API</text>
+<rect x="1091.0" y="240" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="245" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="255" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1280" y="230" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1380.0" y="270.8" font-size="17" text-anchor="middle">«component»</text><text x="1380.0" y="291.1" font-size="17" text-anchor="middle" font-weight="bold">Detection Engine</text>
+<rect x="1451.0" y="240" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="245" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="255" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="920" y="450" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1020.0" y="490.8" font-size="17" text-anchor="middle">«database»</text><text x="1020.0" y="511.1" font-size="17" text-anchor="middle" font-weight="bold">Monitor Database</text>
+<rect x="1091.0" y="460" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="465" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="475" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1280" y="450" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1380.0" y="490.8" font-size="17" text-anchor="middle">«component»</text><text x="1380.0" y="511.1" font-size="17" text-anchor="middle" font-weight="bold">Alert Priority</text>
+<rect x="1451.0" y="460" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="465" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="475" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="920" y="680" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1020.0" y="720.8" font-size="17" text-anchor="middle">«component»</text><text x="1020.0" y="741.2" font-size="17" text-anchor="middle" font-weight="bold">Admin Dashboard</text>
+<rect x="1091.0" y="690" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="695" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1086" y="705" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="560" y="900" width="960" height="200" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+<text x="1040.0" y="934.0" font-size="20" text-anchor="middle">«subsystem»</text><text x="1040.0" y="958.0" font-size="20" text-anchor="middle" font-weight="bold">Offline Evaluation</text>
+<rect x="1485.0" y="912" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1480" y="917" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1480" y="927" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="600" y="980" width="240" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="720.0" y="1020.8" font-size="17" text-anchor="middle">«component»</text><text x="720.0" y="1041.2" font-size="17" text-anchor="middle" font-weight="bold">Scenario Replay</text>
+<rect x="811.0" y="990" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="806" y="995" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="806" y="1005" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1280" y="980" width="200" height="90" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="1380.0" y="1020.8" font-size="17" text-anchor="middle">«component»</text><text x="1380.0" y="1041.2" font-size="17" text-anchor="middle" font-weight="bold">Evaluation Script</text>
+<rect x="1451.0" y="990" width="19.0" height="21" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="995" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1446" y="1005" width="10" height="5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="275" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="275" y="300" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="395" y="315" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="395" y="445" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="395" y="535" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="515" y="490" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="395" y="675" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="155" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="635" y="490" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="915" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1115" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1015" y="315" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1275" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1275" y="300" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1375" y="315" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1475" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1015" y="445" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1115" y="490" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1375" y="445" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1275" y="490" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="915" y="720" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1115" y="720" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="875" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="875" y="720" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1515" y="270" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="715" y="975" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="715" y="895" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1475" y="1020" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<rect x="1515" y="1020" width="10" height="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<ellipse cx="110.0" cy="275.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="110.0" y="256.2" font-size="15" text-anchor="middle">IEmployeeUI</text>
+<g transform="rotate(270 400.0 385.0)"><ellipse cx="396.0" cy="385.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M400.0,371 Q414,371 414,385.0 Q414,399 400.0,399" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="478.0" y="390.2" font-size="15" text-anchor="middle">IEventRecord</text>
+<g transform="rotate(270 400.0 625.0)"><ellipse cx="396.0" cy="625.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M400.0,611 Q414,611 414,625.0 Q414,639 400.0,639" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="473.0" y="630.2" font-size="15" text-anchor="middle">IPortalData</text>
+<g transform="rotate(180 800.0 275.0)"><ellipse cx="796.0" cy="275.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M800.0,261 Q814,261 814,275.0 Q814,289 800.0,289" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="800.0" y="256.2" font-size="15" text-anchor="middle">IEventIngest</text>
+<g transform="rotate(180 1200.0 275.0)"><ellipse cx="1196.0" cy="275.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M1200.0,261 Q1214,261 1214,275.0 Q1214,289 1200.0,289" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="1200.0" y="256.2" font-size="15" text-anchor="middle">IDetection</text>
+<g transform="rotate(270 1380.0 385.0)"><ellipse cx="1376.0" cy="385.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M1380.0,371 Q1394,371 1394,385.0 Q1394,399 1380.0,399" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="1443.0" y="390.2" font-size="15" text-anchor="middle">IPriority</text>
+<g transform="rotate(270 1020.0 385.0)"><ellipse cx="1016.0" cy="385.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M1020.0,371 Q1034,371 1034,385.0 Q1034,399 1020.0,399" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="1098.0" y="390.2" font-size="15" text-anchor="middle">IMonitorData</text>
+<g transform="rotate(0 1170.0 495.0)"><ellipse cx="1166.0" cy="495.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M1170.0,481 Q1184,481 1184,495.0 Q1184,509 1170.0,509" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="1170.0" y="476.2" font-size="15" text-anchor="middle">IMonitorData</text>
+<ellipse cx="830.0" cy="725.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+<text x="830.0" y="706.2" font-size="15" text-anchor="middle">IAdminUI</text>
+<g transform="rotate(90 1560.0 860.0)"><ellipse cx="1556.0" cy="860.0" rx="10.0" ry="10.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/><path d="M1560.0,846 Q1574,846 1574,860.0 Q1574,874 1560.0,874" fill="none" stroke="#000000" stroke-width="1.5"/></g>
+<text x="1490.0" y="865.2" font-size="15" text-anchor="middle">IDetection</text>
+<path d="M275,275 L165,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M155,275 L120,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M400,325 L400,371" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M400,399 L400,445" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M400,545 L400,585" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M275,305 L230,305 L230,585 L400,585" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M400,585 L400,611" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M400,639 L400,675" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M525,495 L635,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M645,495 L720,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M720,495 L720,275 L786,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M814,275 L875,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M885,275 L915,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M720,975 L720,905" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M720,895 L720,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1125,275 L1186,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1214,275 L1275,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1380,325 L1380,371" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1380,399 L1380,445" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1020,325 L1020,371" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1020,399 L1020,445" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1125,495 L1156,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1184,495 L1230,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1275,495 L1230,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1275,305 L1230,305 L1230,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1125,725 L1230,725 L1230,495" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M915,725 L885,725" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M875,725 L840,725" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1485,275 L1515,275" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1525,275 L1560,275 L1560,846" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1560,874 L1560,1025 L1525,1025" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M1515,1025 L1485,1025" fill="none" stroke="#000000" stroke-width="1.5"/>
+<ellipse cx="400.0" cy="585.0" rx="3.0" ry="3.0" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+<ellipse cx="720.0" cy="495.0" rx="3.0" ry="3.0" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+<ellipse cx="1230.0" cy="495.0" rx="3.0" ry="3.0" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+</svg>

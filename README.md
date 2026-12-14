@@ -18,6 +18,8 @@ An employee portal sends every login attempt to a monitoring app. Detection rule
 
 ## Scope
 
+The [interactive screen preview](docs/supervisor-preview/README.md) shows the proposed employee portal and administrator workflow using fictional data. The [dashboard walkthrough](docs/diagrams/dashboard-preview.png), [high-level architecture](docs/diagrams/high-level-architecture.png), [full system flowchart](docs/diagrams/full-system-flowchart.png) and [viva deliverables](docs/supervisor-preview/viva.md) cover the current three-rule scope.
+
 ### Core (committed)
 
 | Component | What it will do |
@@ -77,7 +79,7 @@ flowchart LR
 | [Requirements traceability](docs/traceability.md) | Each supervisor requirement mapped to the design and its evidence |
 | [Design decisions](docs/decisions.md) | What we chose, what we rejected and why |
 | [Meetings and decision log](docs/meetings.md) | Supervision meetings, attendance and dated team decisions |
-| [Dashboard wireframes](docs/diagrams/dashboard-wireframes.png) | Admin dashboard screens and navigation ([draw.io source](docs/diagrams/dashboard-wireframes.drawio)) |
+| [Dashboard screens](docs/diagrams/dashboard-preview.png) | [Interactive preview guide](docs/supervisor-preview/README.md) and [original navigation sketch](docs/diagrams/dashboard-wireframes.drawio) |
 
 ## Research questions
 
