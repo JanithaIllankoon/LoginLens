@@ -92,10 +92,10 @@ The first name in each row leads the role; anyone after it helps. Blank rows are
 
 | Development role | Members |
 |---|---|
-| Frontend Developer | Janitha |
+| Frontend Developer | Janitha, Sasmitha |
 | Backend Developer (Portal and Accounts) | Eran, Dulmi |
-| Backend Developer (API, Security and DevOps) | Dulmi, Eran |
-| Backend Developer (Detection Engine) | Janitha |
+| Backend Developer (API, Security and DevOps) | Dulmi, Eran, Dulanjen |
+| Backend Developer (Detection Engine) | Janitha, Sasmitha, Dulanjen |
 | ML Engineer | Sasmitha, Janitha |
 
 For the proposal, each member's title combines their roles, for example "Project Manager / Backend Developer (Portal and Accounts)". Add the course learning outcomes each member's tasks match; student IDs and courses are in [Team members](#team-members).
