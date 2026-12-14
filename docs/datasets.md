@@ -2,7 +2,7 @@
 
 The supervisor allows a public dataset (for example from Kaggle) or data we create ourselves ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)). This page assesses the four public datasets the team prepared against the conditions in D-17, and says how each one would be used.
 
-Checked on 14 December 2026 from each dataset's own page. No file has been downloaded yet, so anything marked **check on download** must be confirmed against the real files before use.
+Checked on 14 December 2026 from each dataset's own page. RBA was then downloaded and checked row by row (see [What the RBA file contains](#what-the-rba-file-contains)). The other three have not been downloaded, so anything marked **check on download** must be confirmed against the real files before use.
 
 ## The conditions
 
@@ -35,13 +35,36 @@ Generated data is still needed for the cases none of these contain. See [What we
 | Event field | From RBA | Note |
 |---|---|---|
 | `event_id` | Generated (UUID v4) | One per row |
-| `account_id` | User ID | Lowercased as agreed |
+| `account_id` | User ID | A signed 64-bit number stored as text, for example `-4324475583306591935`; well under 64 characters |
 | `account_known` | `true` | Every RBA user exists in the service. RBA has no attempts on unknown usernames, so that case is generated |
-| `timestamp` | Login Timestamp | A 64-bit integer; unit and timezone **check on download**, then convert to UTC whole seconds |
+| `timestamp` | Login Timestamp | Text such as `2020-02-03 12:43:30.772`. Drop the milliseconds and add `Z`. The timezone is not stated, so it is treated as UTC throughout |
 | `result` | Login Successful | `success` or `failure`. RBA has no `rate_limited` |
-| `source` | IP Address | Synthetic addresses, valid for our validation |
+| `source` | IP Address | Synthetic addresses. All addresses in the first 2 million rows are valid. Some are in `10.0.0.0/8`, which the authors use for addresses they had to invent |
 
 **Labels.** An event is suspicious if **Is Account Takeover** is true (flagged by the service's incident response team) or **Is Attack IP** is true (the address appears in a known-attacker list). Is Attack IP marks the address, not the intent of each attempt, so it adds label noise. The results report how many suspicious windows come from each label.
+
+### What the RBA file contains
+
+Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to the repository (1,093,700,330 bytes; md5 `cc1b1078b3929650e6c08678caffcc57`, matching Zenodo). The zip holds one CSV, `rba-dataset.csv` (9.05 GB), plus the authors' README, RESULTS and LICENSE.
+
+- **Columns:** `index`, `Login Timestamp`, `User ID`, `Round-Trip Time [ms]`, `IP Address`, `Country`, `Region`, `City`, `ASN`, `User Agent String`, `Browser Name and Version`, `OS Name and Version`, `Device Type`, `Login Successful`, `Is Attack IP`, `Is Account Takeover`.
+- **Rows:** 31,269,264, from 2020-02-03 12:43:30 to 2021-02-28 23:59:58. The authors' "over 33 million" is the original data, not this file.
+- **Outcomes:** 12,541,442 successful (40.1%) and 18,727,822 failed (59.9%).
+- **Labels:** 3,096,977 rows from an attack IP (9.9%); 141 account takeovers, 76 of them also from an attack IP.
+
+| Is Attack IP | Is Account Takeover | Failed | Successful |
+|---|---|---|---|
+| No | No | 16,435,336 | 11,736,887 |
+| Yes | No | 2,292,485 | 804,415 |
+| No | Yes | 0 | 64 |
+| Yes | Yes | 1 | 76 |
+
+**What this means for the evaluation**
+
+- **Failures are normal here.** 58% of attempts from addresses not on the attack list fail. Thresholds set for an office where employees rarely mistype (R1 at five failures) are likely to fire often on normal RBA activity. This is exactly what tuning on validation data is for, and the false-alert count is a result to report, not a reason to drop the dataset.
+- **The suspicious label is mostly "attack IP".** 99.99% of suspicious rows are labelled only because their address is on a known-attacker list. That marks the address, not the intent of each attempt, so some "suspicious" windows will look ordinary. The results say how many suspicious windows come from each label.
+- **Account takeovers are too rare to score R3.** With 141 takeovers in 31 million rows, a test split may hold only a handful. They are walked through as examples, and R3 is scored mainly on generated scenarios.
+- **Time of day means nothing here.** The timezone is unknown and the authors randomised the timestamps a little, so time-of-day checks use generated data only.
 
 **Using it in the evaluation (proposed, team to confirm)**
 
@@ -96,7 +119,7 @@ Keep downloaded datasets **outside the repository**, for example in a sibling fo
 
 | Dataset | Downloaded | Field mapping confirmed | Used for |
 |---|---|---|---|
-| RBA | No | No | Main public dataset (proposed) |
+| RBA | Yes, 14 December 2026 (checksum matches) | Yes, timezone treated as UTC | Main public dataset (proposed) |
 | Splunk T1110.003 | No | No | Suspicious spray examples, demo (proposed) |
 | Loghub OpenSSH | No | n/a | Realism reference (proposed) |
 | LANL cyber1 | No | n/a | Not used for now (proposed) |

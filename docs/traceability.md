@@ -50,7 +50,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 | S-B3 | Alert queue showing reason, time, priority and status, filterable by rule, status, account and date | Alert list view (W2) | Test: filters and default order (pending High, Medium, Low, newest first); a Low alert is still listed; an upgrade reorders it | Dashboard | Designed | |
 | S-B4 | Alert detail with supporting events in time order and relevant login history | Evidence timeline from `alert_events`, recent history per affected account | Test: events in time order; for a multi-account R2 the history shows which account each row belongs to | Dashboard | Designed | |
 | S-B5 | Mark Reviewed or Dismissed with a note; record who and when; show it when reopened | `reviews` table | Test: saving a review stores the reviewer, time and note, and the reopened alert shows all three; stale evidence triggers a warning | Dashboard | Designed | |
-| S-B6 | Testers find a pending alert, explain it and save a justified decision without coaching; improve one part and repeat | Evaluation Plan §4 | Written confirmation of what participant work the unit permits, then usability findings, or the agreed substitute inspection with the missing user evidence reported | Dashboard | Designed | |
+| S-B6 | Testers find a pending alert, explain it and save a justified decision without coaching; improve one part and repeat | Evaluation Plan §4 | Sessions with team members who did not build the dashboard or prepare the cases ([D-18](decisions.md#d-18-dashboard-testers-are-team-members)): completion, explanation, saved decision and difficulties | Dashboard | Designed | |
 
 ## Offline machine learning
 
@@ -71,7 +71,7 @@ Every requirement from the supervisor's project brief and the first supervision 
 | S-E4 | GitHub to track contributions, integration work and issues | Repository | Commit history and issues | All | Designed | |
 | S-E5 | Fix the familiarity criterion before testing | [D-14](decisions.md#d-14-familiarity-criterion), agreed 14 December 2026 | Criterion and date in the [decision log](meetings.md#team-decisions), the same in the Evaluation Plan, FR19, OD2 and DP5 | Detection | Designed | |
 | S-E6 | Dataset integrity: complete scenarios kept together, test set used once | Evaluation Plan §3 | Split manifest; checks for disjoint scenario groups and event IDs, no copied sequences, both classes present; dataset hashes recorded at the freeze | Data and ML | Designed | |
-| S-E7 | Improve one part of the dashboard and repeat the task with a comparable example | Evaluation Plan §4 | Description of the change and the repeat results, or the agreed substitute | Dashboard | Designed | |
+| S-E7 | Improve one part of the dashboard and repeat the task with a comparable example | Evaluation Plan §4 | Description of the change and the repeat results with a comparable case | Dashboard | Designed | |
 | S-E8 | Evidence handed over: frozen scenarios, settings, raw outputs and final tables | Evidence archive (location to be agreed) | Archive link in the README | Data and ML | Designed | |
 | S-E9 | In the viva, each member explains one implementation decision and shows their component working with the rest | Phase 5 of the Implementation Plan | Per-member decision and integration check, listed in the report | All | Designed | |
 

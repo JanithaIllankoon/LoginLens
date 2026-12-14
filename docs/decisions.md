@@ -122,4 +122,12 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Status.** Permitted by the supervisor (date to be recorded in the [meetings log](meetings.md)).
 - **Context.** The evaluation needs labelled login data. The plan assumed we would generate all of it.
 - **Decision.** The supervisor allowed either a public dataset (for example from Kaggle) or data we create ourselves. A public dataset is used only if each event can be mapped to the six event fields, each event or window has a normal or suspicious label, its licence allows this use, and it holds no real personal data. Otherwise, or to fill missing case families, we generate our own.
-- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Whole-scenario splitting and the single test run apply to public data too. This permission is about test data; recording real testers during the dashboard task is a separate question (see the Evaluation Plan, section 4).
+- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Whole-scenario splitting and the single test run apply to public data too. This permission is about test data. The dashboard task is covered by [D-18](#d-18-dashboard-testers-are-team-members).
+
+## D-18 Dashboard testers are team members
+
+- **Status.** Agreed 14 December 2026.
+- **Context.** The supervisor asked for a few testers to find, explain and review an alert without coaching, then a repeat after one improvement. Recruiting outside people would mean collecting data about them, which can need approval.
+- **Decision.** The testers are Group 9 members. Each tester is someone who did not build the dashboard and did not prepare the test cases. Another member prepares the cases and the answer rubric and keeps them hidden until the session. No outside participants are recruited. If a member of the judging panel tries the dashboard at the demo, that is part of the assessment, not a study, and nothing about them is recorded.
+- **Rejected.** Outside volunteers. They add approval work for a small, descriptive check.
+- **Consequence.** No participant data is collected, so no approval is needed. Team members already know how the system works, so the results show whether the screens support the task, not how a new administrator would do. The report states this limitation and the small number of testers.

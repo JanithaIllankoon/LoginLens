@@ -126,7 +126,7 @@ Week numbers follow the supervisor's brief. Calendar dates are added once the te
 |---|---|---|
 | 1–3 | Architecture, event format and ownership agreed. One authenticated event travels from a real portal sign-in to the monitoring database: the attempt, its outbox record and the matching monitor row. | To be agreed |
 | 4–6 | Three rules and R2 priority implemented. Dashboard shows and records a review for a live alert. Access and delivery checks in place. | To be agreed |
-| 7–8 | Isolation Forest trained. Both methods evaluated once on held-out scenarios. Priority evaluation run. Usability work run as permitted. | To be agreed |
+| 7–8 | Isolation Forest trained. Both methods evaluated once on held-out scenarios. Priority evaluation run. Dashboard task run with team testers. | To be agreed |
 | 9–10 | Integration issues resolved, report completed, viva rehearsed, working prototype demonstrated. | To be agreed |
 
 ## Team
