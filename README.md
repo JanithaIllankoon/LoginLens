@@ -132,6 +132,8 @@ Week numbers follow the supervisor's brief. Calendar dates are added once the te
 
 ## Team
 
+Group 9 members: Don Eran Ushanka Welikala (team leader), Dulanjen Shanil Ethan De Silva, Janitha Prebhaswara Illankoon, Merigngnage Dhon Dulmi Sathsarani Senanayake and Sasmitha Perera. Student IDs and courses are in [docs/team-roles.md](docs/team-roles.md#team-members).
+
 Each member holds one project role and one development role. Full duties, the split by layer, interface reviewers, backups and who signs off each deliverable are in [docs/team-roles.md](docs/team-roles.md).
 
 | Member | Project role | Development role | Builds |

@@ -2,7 +2,17 @@
 
 Group 9 has five members. Each member holds **one project role** and **one development role**, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
 
-Names are added once the team agrees who takes what. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+The members are listed below. Roles are added once the team agrees who takes what. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+
+## Team members
+
+| Name | Course | Note |
+|---|---|---|
+| Eran | Cyber Security | Team leader |
+| Dulanjen | Computer Science, majoring in Cybersecurity | |
+| Janitha | Software Engineering | |
+| Dulmi | Computer Science, majoring in Cybersecurity | |
+| Sasmitha | Software Engineering | |
 
 ## Project roles
 
@@ -78,17 +88,17 @@ A pairing that balances the load: the heaviest development roles go with the lig
 
 ## Who does what
 
-To be filled in when the team agrees. The full title is the project role and the development role together, for example "Project Manager / Backend Developer (Portal and Accounts)".
+Members are added to each role when the team agrees. The full title is the project role and the development role together, for example "Project Manager / Backend Developer (Portal and Accounts)".
 
-| Member | Course | Project role | Development role | Backup for |
-|---|---|---|---|---|
-| To be confirmed | | Project Manager | Backend Developer (Portal and Accounts) | Technical Lead |
-| To be confirmed | | Technical Lead | Frontend Developer | Project Manager |
-| To be confirmed | | Security Lead | Backend Developer (API, Security and DevOps) | Quality and Testing Lead |
-| To be confirmed | | Quality and Testing Lead | Backend Developer (Detection Engine) | Security Lead |
-| To be confirmed | | Documentation and Presentation Lead | ML Engineer | Project Manager (reports) |
+| Member | Project role | Development role | Backup for |
+|---|---|---|---|
+| To be confirmed | Project Manager | Backend Developer (Portal and Accounts) | Technical Lead |
+| To be confirmed | Technical Lead | Frontend Developer | Project Manager |
+| To be confirmed | Security Lead | Backend Developer (API, Security and DevOps) | Quality and Testing Lead |
+| To be confirmed | Quality and Testing Lead | Backend Developer (Detection Engine) | Security Lead |
+| To be confirmed | Documentation and Presentation Lead | ML Engineer | Project Manager (reports) |
 
-For the proposal, add each member's course and the course learning outcomes their tasks match.
+For the proposal, add the course learning outcomes each member's tasks match. Student IDs and courses are in [Team members](#team-members).
 
 ## Who is responsible for each deliverable
 
