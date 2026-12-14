@@ -123,6 +123,8 @@ R1 to R3 are set by the supervisor's brief. R4 and R5 are Group 9's optional ext
 - **Window.** For a rule checked at event time *t*, the window holds events with a timestamp after *t* − 10 minutes and up to and including *t*. An event exactly 10 minutes earlier is outside.
 - **Ties.** Events with equal timestamps are processed in arrival order (the `events` rowid), so the result is repeatable.
 - **R3 sequence.** R3 counts unsuccessful attempts since the last success inside the window. A success in between resets the count.
+- **When rules are checked.** R1 and R2 are checked only on an unsuccessful attempt, and R3 only on a success. While an R1 or R2 condition holds, each further qualifying unsuccessful attempt records another raw trigger. A success never creates an R1 or R2 trigger just because earlier failures are still in the lookback ([D-21](decisions.md#d-21-causal-offline-replay)).
+- **Thresholds.** 5, 4 and 3 are defaults. Validation may pick from the agreed grid, and the result is the one frozen configuration used live, in tests and in the priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
 
 ### Alert lifecycle
 
@@ -144,7 +146,7 @@ Each rule is a function `check(event, conn) -> Finding | None`, where `conn` is 
 
 Detection for one event runs in a single transaction: triggers, alert writes, evidence links, `alert_changes`, `r2_decisions` and `detection_status = done` commit together or not at all. A crash part-way leaves the event `pending` with no partial alert, so rerunning it cannot duplicate links or alerts.
 
-The evaluation script loads each scenario into a fresh in-memory SQLite database with the same schema and replays its events in time order through the same engine.
+The evaluation script never preloads data. It inserts events one at a time in original order (original timestamp, then CSV index) into an SQLite database with the same schema and runs the same engine after each insert, so no rule sees a later event ([D-21](decisions.md#d-21-causal-offline-replay)). Selection on validation stops at the test boundary; the final run replays from the start of the history weeks with the frozen rules and scores only the test fortnight. Each generated office episode runs in its own store. If 6 million events do not fit in memory, a disk-backed database is used and checked against the in-memory run on fixtures.
 
 ## Priority and context
 
@@ -181,6 +183,7 @@ Flags add evidence to an alert without raising alerts or changing scores: **Outs
 |---|---|
 | `events` | `event_id` (PK), `account_id`, `account_known`, `timestamp`, `result`, `source`, `received_at`, `detection_status` (`pending`, `done` or `error`). The rowid gives arrival order for ties. |
 | `rule_triggers` | `trigger_id` (PK), `rule_id`, `key_type`, `key_value`, `completing_event_id`, `triggered_at`, `alert_id` (one row every time a rule's condition is met, before alerts are merged) |
+| `trigger_events` | `trigger_id`, `event_id` (the exact events that met the condition for that trigger, kept even when the merged alert's evidence grows later) |
 | `alerts` | `alert_id` (PK), `rule_id`, `key_type` (`account` or `source`), `key_value`, `window_start`, `window_end`, `explanation`, `base_priority`, `priority`, `priority_reason`, `context_flags` (JSON, optional), `status`, `created_at`, `updated_at` |
 | `alert_events` | `alert_id`, `event_id` (links each alert to its supporting events; unique pair) |
 | `alert_changes` | `change_id` (PK), `alert_id`, `rule_id`, `priority`, `priority_reason`, `changed_at` (one row each time an alert is created, upgraded or reassessed) |
@@ -236,11 +239,11 @@ All secrets and addresses come from environment variables (see `.env.example`): 
 The Isolation Forest experiment runs separately on saved data, not inside the live app. The comparison uses the independent RBA Login Dataset ([datasets](datasets.md), [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). The full method is in the [Evaluation Plan](LoginLens%20Evaluation%20Plan.docx). The points that shape the architecture:
 
 - **Units.** One scored unit is a non-empty (source, UTC five-minute bucket). Buckets include their start and exclude their end, so 09:05 belongs to 09:05–09:10.
-- **Labels.** A window is suspicious if at least one event in it is marked Is Attack IP or Is Account Takeover in RBA. Other windows are normal. The first two weeks are history: used for lookups, never scored. Labels and split are never sent through the API or used as features.
+- **Labels.** A window is label-positive if at least one event in it is marked Is Attack IP or Is Account Takeover in RBA. Other windows are label-negative. Most positives come from address reputation, not from what each attempt did. The first two weeks are history: used for lookups, never scored. Labels and split are never sent through the API or used as features.
 - **Features.** Per window: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 - **Mapping rules to windows (decision time, agreed 14 December 2026).** A rule trigger flags only the bucket of the event that completed its condition, using that event's source. Each bucket is flagged at most once per method. Earlier evidence buckets are not credited, but all evidence stays on the alert timeline. If the team also reports which buckets contain any evidence, that is named *retrospective evidence coverage* and reported separately.
-- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, in a fresh in-memory database loaded with the RBA block in time order. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
-- **Split.** The RBA block is split by consecutive dates into history, training, validation and test. A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
+- **Baseline independence.** The R1–R3 baseline runs with only those rules enabled, inserting the RBA block one event at a time in original order. Any extensions run separately on the same input. Results come from `rule_triggers`, not from merged dashboard alerts, so an upgraded R2 never disappears from the baseline.
+- **Split.** The RBA block is split by consecutive dates into history, training, validation and test, pending the supervisor's confirmation of this adaptation ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)). A decision is scored in the split of the event that completed it. Isolation Forest trains on normal windows from the training weeks. Rule thresholds and the model cutoff are fixed on the validation set. The test set is used once, for the final results.
 - **Results.** Precision, recall, false alerts and missed detections for R1–R3 and for Isolation Forest (and R1–R5 if built), plus a paired table showing which windows each method flagged.
 
 Ten-minute rolling rule windows and five-minute ML summaries see different context, so the study compares two configured systems on matching outputs. It cannot isolate the algorithms on their own.
@@ -249,7 +252,7 @@ The context-aware priority is evaluated separately, on generated office scenario
 
 ## Open decisions
 
-- Final windows and thresholds, after the validation runs.
+- Final thresholds, chosen from the agreed candidate grid on validation ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
 - *(optional)* Working hours for the Outside working hours flag (currently 07:00 to 19:00 Perth time, Monday to Friday).
 - `account_known` in the event format still needs agreement from the portal and monitoring API leads.
 

@@ -18,11 +18,16 @@ Only list a meeting as **held** once its minutes or summary confirm it took plac
 
 From the project audit of 14 December 2026. Record the outcome and date of each one below once settled.
 
-Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard and the evaluation dataset. Still open:
+Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard, the evaluation dataset, the frozen rule configuration and causal replay. Still open:
 
 1. Names of the five leads and their interface reviewers.
 2. A calendar date for the first event transfer.
 3. `account_known` in the event format, confirmed by the portal and monitoring API leads.
+4. **Date split for RBA.** Ask the supervisor to confirm chronological separation as the adaptation for a continuous log, in place of whole-scenario splits ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)), or whether a small unseen scenario benchmark is also needed.
+5. **Dataset permission record.** Record the date, wording and scope of the supervisor's permission to use public or our own data ([D-17](decisions.md#d-17-test-data-public-datasets-or-our-own)).
+6. **Rule settings.** Show one table of default thresholds, the permitted validation candidates and that the frozen values drive the live rules, tests and priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
+7. **Training data profile.** Show the training-window table in [datasets.md](datasets.md) and one identical-feature example, and explain that the experiment measures agreement with dataset labels and may find little extra value from the model.
+8. **Dashboard testing.** Confirm that recording internal team testing (time, assistance, errors, completion) is covered by the unit's arrangements ([D-18](decisions.md#d-18-dashboard-testers-are-team-members)).
 
 Bring: the two demo scenarios (`demo-scenarios.csv` in the audit folder, demonstration only), the event JSON from [event-format.md](event-format.md), the [architecture diagram](diagrams/architecture-diagram.png) and the [dashboard wireframes](diagrams/dashboard-wireframes.png).
 
@@ -38,8 +43,10 @@ One row per agreed decision, newest last. Link to the decision record where ther
 | 14 December 2026 | Rule conventions: rate_limited counts as unsuccessful; event exactly 10 minutes earlier is outside; ties by arrival order; a success resets R3 | Group 9 | [Detection rules](detection-rules.md#common-behaviour) |
 | 14 December 2026 | Event format: UUID v4, usernames trimmed and lowercased, timestamps in whole seconds | Group 9 | [Event format](event-format.md) |
 | 14 December 2026 | Sign-in only writes the outbox; a separate sender delivers events | Group 9 | [D-12](decisions.md#d-12-sign-in-never-waits-for-delivery) |
-| 14 December 2026 | Dashboard testers are team members who did not build the dashboard or prepare the cases; no outside participants | Group 9 | [D-18](decisions.md#d-18-dashboard-testers-are-team-members) |
-| 14 December 2026 | RBA is the main evaluation dataset; made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
+| 14 December 2026 | Dashboard testers are team members who did not build the dashboard or prepare the cases; no outside participants; recording to be confirmed with the supervisor | Group 9 | [D-18](decisions.md#d-18-dashboard-testers-are-team-members) |
+| 14 December 2026 | RBA is the main evaluation dataset, split by date (supervisor to confirm); made-up data only for the priority experiment and test and demo fixtures | Group 9 | [D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset) |
+| 14 December 2026 | Thresholds 5/4/3 are defaults; validation picks from a fixed grid; one frozen configuration used everywhere | Group 9 | [D-20](decisions.md#d-20-one-frozen-rule-configuration) |
+| 14 December 2026 | Offline replay inserts events one at a time in original order; trigger convention | Group 9 | [D-21](decisions.md#d-21-causal-offline-replay) |
 | To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
 
 ## Milestone record

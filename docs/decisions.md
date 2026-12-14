@@ -119,24 +119,41 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 
 ## D-17 Test data: public datasets or our own
 
-- **Status.** Permitted by the supervisor (date to be recorded in the [meetings log](meetings.md)).
+- **Status.** Permitted by the supervisor verbally. The date, the exact wording and its scope are still to be recorded in the [meetings log](meetings.md).
 - **Context.** The evaluation needs labelled login data. The plan assumed we would generate all of it.
 - **Decision.** The supervisor allowed either a public dataset (for example from Kaggle) or data we create ourselves. A public dataset is used only if each event can be mapped to the six event fields, each event or window has a normal or suspicious label, its licence allows this use, and it holds no real personal data. Otherwise, or to fill missing case families, we generate our own.
-- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Whole-scenario splitting and the single test run apply to public data too. This permission is about test data. The dashboard task is covered by [D-18](#d-18-dashboard-testers-are-team-members).
+- **Consequence.** The source, licence, version and any field mapping of every dataset used are recorded in the evidence archive. Test data stays unseen until the single test run. For a continuous log with no scenarios, such as RBA, that means a date split instead of a whole-scenario split ([D-19](#d-19-rba-is-the-main-evaluation-dataset)), which needs the supervisor's confirmation. This permission is about test data. The dashboard task is covered by [D-18](#d-18-dashboard-testers-are-team-members).
 
 ## D-18 Dashboard testers are team members
 
 - **Status.** Agreed 14 December 2026.
 - **Context.** The supervisor asked for a few testers to find, explain and review an alert without coaching, then a repeat after one improvement. Recruiting outside people would mean collecting data about them, which can need approval.
-- **Decision.** The testers are Group 9 members. Each tester is someone who did not build the dashboard and did not prepare the test cases. Another member prepares the cases and the answer rubric and keeps them hidden until the session. No outside participants are recruited. If a member of the judging panel tries the dashboard at the demo, that is part of the assessment, not a study, and nothing about them is recorded.
+- **Decision.** Eligible team members perform the task using fictional accounts. Each tester is someone who did not build the dashboard and did not prepare the test cases. Another member prepares the cases and the answer rubric and keeps them hidden until the session. No outside participants are recruited. If a member of the judging panel tries the dashboard at the demo, that is part of the assessment, not a study, and nothing about them is recorded.
+- **Before recording.** Before recording individual task observations (time, assistance, errors, completion), we confirm with the supervisor or unit coordinator that this internal testing and recording are covered by the unit's arrangements, and document the permitted measures. If only an inspection of the system is permitted, we report workflow checks instead and agree with the supervisor how to meet the usability request.
 - **Rejected.** Outside volunteers. They add approval work for a small, descriptive check.
-- **Consequence.** No participant data is collected, so no approval is needed. Team members already know how the system works, so the results show whether the screens support the task, not how a new administrator would do. The report states this limitation and the small number of testers.
+- **Consequence.** Team membership alone does not settle how the unit classifies this exercise, so that confirmation comes first. Team members already know how the system works, so the results show whether the screens support the task, not how a new administrator would do. The report states this limitation and the small number of testers. The question of whether the reason and timeline improve decisions over a summary alone stays outside the conclusions.
 
 ## D-19 RBA is the main evaluation dataset
 
-- **Status.** Agreed 14 December 2026.
+- **Status.** Agreed by Group 9 on 14 December 2026. The supervisor still needs to confirm the date split below.
 - **Context.** The plan was to generate about 350 scenarios ourselves. Data we design ourselves invites the question of whether the attacks were made easy for our rules. The RBA Login Dataset (Wiefling et al., 2022) is independent, labelled and maps to our event format ([datasets](datasets.md)).
 - **Decision.** The rules-versus-Isolation Forest comparison uses the first 12 weeks of RBA, split by date into history, training, validation and test. Made-up data is used only for the R2 priority experiment, because RBA has no shared office (none of 161 R2 cases in eight weeks had all accounts familiar), and for test and demo fixtures, which are never scored.
 - **Rejected.** Generating all evaluation data. Rejected because independent data makes the comparison more credible.
-- **Consequence.** The results inherit RBA's character: a high normal failure rate, address-level attack labels, very few takeovers and no shared offices. Unknown accounts, `rate_limited` attempts and time-of-day effects are not evaluated on RBA and are reported as limitations.
+- **Split.** The supervisor's method splits complete scenarios so events from one scenario stay together. RBA is one continuous log with no scenario identifier, so it is split by consecutive dates. Each five-minute source window belongs to one period, and a rule may use earlier events across the boundary as it would in live monitoring. Sources and accounts recur across periods, so this measures performance on later activity in the same service, not on unseen users or independent incidents. We ask the supervisor to confirm this as the adaptation for a continuous log. If whole-scenario testing is still required, we add a separate small benchmark of unseen generated scenarios, scored for both methods on its own, with development fixtures kept out of it.
+- **Consequence.** The results inherit RBA's character: a high failure rate on ordinary addresses, address-level labels, very few takeovers and no verified shared offices. Unknown accounts, `rate_limited` attempts and time-of-day effects are not evaluated on RBA and are reported as limitations.
+
+## D-20 One frozen rule configuration
+
+- **Status.** Agreed by Group 9 on 14 December 2026; the final values are set on validation.
+- **Context.** The requirements fix R1 at 5 and R2 at 4, but validation may choose other values. A different R1 changes how R1 and R3 combine, and a higher R2 can stop the four-account office cases from reaching the priority experiment.
+- **Decision.** 5, 4 and 3 within 10 minutes are the **defaults**. Validation may choose only from an agreed candidate grid with the window fixed at 10 minutes and R3 fixed at 3: R1 from 5, 8 or 10 and R2 from 4 or 6. The selected values become the one **frozen configuration** used by the live rules, the acceptance tests and the priority experiment. The final priority scenarios are generated after the freeze, so every family has qualifying episodes at the frozen R2.
+- **Consequence.** Tests run at the defaults (regression) and at the frozen values. At every candidate, three failures then a success raise a direct R3. At the frozen R1, that many failures then a success raise one upgraded alert with all supporting events. The priority experiment depends on the freeze.
+
+## D-21 Causal offline replay
+
+- **Status.** Agreed by Group 9 on 14 December 2026.
+- **Context.** Loading a whole block before running rules, or starting a fresh database for each split, would let a rule see later events or lose its earlier lookback.
+- **Decision.** The evaluation inserts events one at a time in original order (original timestamp, then CSV index) and runs the shared engine after each insert, exactly as the live API does. Selection on validation stops at the test boundary. The final run replays from the start of the history weeks with the frozen rules and scores only the test fortnight. Each generated office episode runs in its own independent store.
+- **Trigger convention.** R1 and R2 are checked only on an unsuccessful attempt. While the condition holds, each further qualifying unsuccessful attempt records another raw trigger. R3 is checked only on a success. A success never creates an R1 or R2 trigger just because earlier failures are still in the lookback.
+- **Consequence.** Replaying 6 million events may be slow. Elapsed time and peak memory are benchmarked on the training weeks before Week 7, with a disk-backed SQLite fallback whose results are checked against the in-memory run on fixtures.
 

@@ -6,7 +6,7 @@ R4 and R5 are Group 9's **optional extensions**, each aimed at a pattern the fir
 
 Four more ideas from the team are **context flags** instead of rules. They are also optional. They appear on the alert and its timeline to help the administrator decide, but they never raise an alert on their own and are not part of the detection scoring.
 
-All windows and thresholds below are starting values. They are tuned on the validation scenarios and then frozen before the held-out test set is used.
+All thresholds below are defaults. Validation may choose only from an agreed grid (R1 from 5, 8 or 10; R2 from 4 or 6; R3 fixed at 3; window fixed at 10 minutes), and the result is the one frozen configuration used live, in tests and in the priority experiment ([D-20](decisions.md#d-20-one-frozen-rule-configuration)).
 
 Alerts describe evidence, not conclusions. An alert says a pattern is consistent with an attack and shows the events. Only the administrator decides whether an account was compromised.
 
@@ -58,13 +58,14 @@ These conventions were **agreed on 14 December 2026**. The ML features use the s
 - **Unsuccessful attempt** means `result` is `failure` or `rate_limited`, in every rule. A `rate_limited` attempt was blocked before the password was checked, so it shows continued attempts, not a wrong password. Counting it keeps guessing visible after the portal's rate limiter starts blocking it.
 - **Sliding window.** For a rule checked at event time *t*, the window holds events with a timestamp after *t* − 10 minutes and up to and including *t*. An event exactly 10 minutes before *t* is outside.
 - **Ties.** Events with equal timestamps are taken in arrival order, so the result is repeatable.
+- **When rules are checked.** R1 and R2 are checked only on an unsuccessful attempt, and R3 only on a success. While an R1 or R2 condition holds, each further qualifying unsuccessful attempt records another raw trigger. A success never creates an R1 or R2 trigger just because earlier failures are still in the lookback.
 - **Event time, not arrival time.** Rules use the event `timestamp`. The time the monitor received the event is stored separately as `received_at`, so late deliveries from the portal outbox are visible.
 - **One active alert per chain and episode.** While an alert for the same chain and key is Pending, and the new event falls within 10 minutes of its last supporting event, the event is attached to that alert. After a longer gap, the next trigger opens a new alert.
 - **Closed alerts stay closed.** A Reviewed or Dismissed alert is never changed by later events. A new trigger opens a new alert.
 - **Every alert stores** its rule, key, window start and end, an explanation sentence, its priority and the reason for it, any context flags, and links to exactly the events that met its condition plus those attached during its episode.
 - **Every trigger and change is recorded.** Each time a rule's condition is met it is written to `rule_triggers`, and each time an alert is created or upgraded its rule, priority and reason are added to `alert_changes`, so an upgrade never erases the earlier decision.
 
-Every rule is tested with a case one below the threshold, exactly at it, just outside the window, with tied timestamps, and (for R3) with a success in between.
+Every rule is tested with a case one below the threshold, exactly at it, just outside the window, with tied timestamps, and (for R3) with a success in between. Tests also cover an episode that spans two five-minute buckets, and run at both the defaults and the frozen values.
 
 ## R1 Repeated failures
 

@@ -79,7 +79,8 @@ Each app first checks that the request carries `X-LoginLens-Proxy` matching `PRO
 2. Start the monitoring app on `127.0.0.1:5002`.
 3. Start the portal on `127.0.0.1:5001`.
 4. Start Caddy with the `Caddyfile`.
-5. Open `https://localhost:8444` (portal) and `https://localhost:8443` (dashboard).
+5. Start the outbox sender (`flask outbox send --watch` in the portal folder). Sign-in works without it, but events stay `pending` until it runs.
+6. Open `https://localhost:8444` (portal) and `https://localhost:8443` (dashboard).
 
 ## Running on two machines (fallback, not assessed)
 
@@ -105,6 +106,7 @@ Run these in the demo, in this order. Each one produces evidence for the report.
 | 7 | `curl` to `/api/events` with no token, then a wrong token | `401 Unauthorized` both times, and nothing is stored. |
 | 8 | `curl` a valid token with an invalid field (for example `"result": "maybe"`) | `400 Bad Request`, and nothing is stored. |
 | 9 | `curl http://127.0.0.1:5002/api/events`, skipping Caddy | `403 Forbidden`, because the proxy secret header is missing. |
+| 10 | Stop the outbox sender, sign in, show the outbox row `pending`; start the sender again | The row changes from `pending` to `sent`, and the same `event_id` is stored once in `monitor.db`. This shows delivery recovers without affecting sign-in. |
 
 Screenshots of 1, 2, 3, 4 and 6 go into the report's security evidence section.
 

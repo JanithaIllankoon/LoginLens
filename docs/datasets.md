@@ -21,7 +21,7 @@ A public dataset is used for the scored comparison only if:
 |---|---|---|---|---|---|
 | **RBA Login Dataset** | Yes | Yes, two columns | CC BY 4.0 | Synthesised, pseudonymous | **Main public dataset** |
 | **Splunk attack_data (T1110.003)** | Mostly, check on download | Attack by construction, no normal class | Apache-2.0 | Lab-generated | **Optional**: a realistic spray for a demo fixture |
-| **Loghub OpenSSH** | Yes, after parsing | **None** | Research and academic use (exact licence unconfirmed) | Real public IP addresses | **Reference only**: realistic attack rates for the generated priority scenarios, not scored |
+| **Loghub OpenSSH** | Yes, after parsing | **None** | Research and academic use (exact licence unconfirmed) | Real public IP addresses | **Proposed reference only**: attack rates for the generated priority scenarios, not scored |
 | **LANL cyber1** | **No IP addresses**, relative time | Red-team compromises only | CC0 | Real, de-identified | **Not used** unless time allows |
 
 See [What we still generate](#what-we-still-generate) for the two places made-up data is still needed.
@@ -52,7 +52,7 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 - **Columns:** `index`, `Login Timestamp`, `User ID`, `Round-Trip Time [ms]`, `IP Address`, `Country`, `Region`, `City`, `ASN`, `User Agent String`, `Browser Name and Version`, `OS Name and Version`, `Device Type`, `Login Successful`, `Is Attack IP`, `Is Account Takeover`.
 - **Rows:** 31,269,264, from 2020-02-03 12:43:30 to 2021-02-28 23:59:58. The authors' "over 33 million" is the original data, not this file.
 - **Outcomes:** 12,541,442 successful (40.1%) and 18,727,822 failed (59.9%).
-- **Labels:** 3,096,977 rows from an attack IP (9.9%); 141 account takeovers, 76 of them also from an attack IP.
+- **Labels:** 3,096,977 rows from an attack IP (9.9%); 141 account takeover rows, 77 of them also from an attack IP (76 successful, 1 failed). Label-positive rows (either flag): 3,096,977 + 141 − 77 = **3,097,041**, of which 3,096,900 are attack-IP only.
 
 | Is Attack IP | Is Account Takeover | Failed | Successful |
 |---|---|---|---|
@@ -63,11 +63,11 @@ Downloaded on 14 December 2026 to `LoginLens-data/rba/rba-dataset.zip` next to t
 
 **What this means for the evaluation**
 
-- **Failures are normal here.** 58% of attempts from addresses not on the attack list fail. Thresholds set for an office where employees rarely mistype (R1 at five failures) are likely to fire often on normal RBA activity. This is exactly what tuning on validation data is for, and the false-alert count is a result to report, not a reason to drop the dataset.
-- **The suspicious label is mostly "attack IP".** 99.99% of suspicious rows are labelled only because their address is on a known-attacker list. That marks the address, not the intent of each attempt, so some "suspicious" windows will look ordinary. The results say how many suspicious windows come from each label.
-- **Account takeovers are too rare to score on their own.** With 141 takeovers in 31 million rows, the test fortnight holds 5. They are walked through as examples. R3 is still scored, against the combined label.
+- **Failures are normal here.** Across the whole file, 16,435,336 of the 28,172,287 attempts from addresses not on the attack list fail (58%). This figure is for the full archive, not the 12-week block. Thresholds set for an office where employees rarely mistype (R1 at five failures) are likely to fire often on normal RBA activity. This is exactly what tuning on validation data is for, and the false-alert count is a result to report, not a reason to drop the dataset.
+- **The positive label is mostly "attack IP".** 3,096,900 of the 3,097,041 label-positive rows are positive only because their address is on a known-attacker list. That marks the address's reputation, not the intent of each attempt, so some label-positive windows will look ordinary, and some label-negative windows may contain abuse no list recognised. Results use **label-positive** and **label-negative**, not "attack" and "normal", and report windows that are attack-IP only, takeover only, both and neither.
+- **Account takeovers are too rare to score on their own.** There are 141 takeover rows in 31 million, and 5 in the test fortnight. The number of distinct windows those 5 rows fall in has not been counted yet, and a takeover row can share a window with other rows. They are walked through as examples. R3 is still scored, against the combined label.
 - **Time of day means nothing here.** The timezone is unknown and the authors randomised the timestamps a little. The point that the model's three counts cannot see time of day or order is shown with two small handmade examples, not scored.
-- **No shared office.** In the first eight weeks, R2's condition is met 161 times (139 on normal addresses, 22 on attack addresses), but **in none of them** have all the affected accounts signed in from that address before. RBA's addresses were randomly generated, so the R2 priority would never lower anything. That is why the priority experiment uses made-up office scenarios.
+- **No verified shared office.** RBA has no record of which users belong to an office or share a network, and its addresses were randomly generated. A check of the first 4,000,000 rows (3 February to 29 March 2020) found 161 R2 episodes at the starting threshold (unsuccessful attempts on 4 or more distinct accounts from one address within 10 minutes; a new episode starts after more than 10 minutes without a qualifying failure from that address): 139 with no attack-IP flag on the completing event and 22 with one. In **none** of them did every affected account meet the agreed familiarity criterion, so the priority would have lowered nothing in that period. Later periods have not been measured; the planned check runs the priority over the whole block. That is why the priority experiment uses made-up office scenarios.
 
 **Using it in the evaluation**
 
@@ -80,8 +80,21 @@ The first 12 weeks, split by consecutive dates, chosen before anyone has looked 
 | Validation (choose cutoff and thresholds) | 30 Mar to 13 Apr 2020 | 1,022,036 | 111,639 | 7 | 585,569 |
 | Test (run once) | 13 Apr to 27 Apr 2020 | 1,010,269 | 98,127 | 5 | 561,054 |
 
-- **Why by date.** RBA has no scenarios, so whole days stay together and later data is never used to tune earlier decisions. A rule's ten-minute lookback may reach back across a split boundary, but a decision is scored only in the split of the event that completed it.
-- **Event IDs.** Each row gets a UUID v4 from a seeded random generator, so reruns give the same IDs. The RBA `index` is kept in a separate mapping file.
+The four parts total 6,087,662 attempts.
+
+- **Why by date.** RBA is a continuous log with no scenario identifier, so it cannot be split by whole scenario as the supervisor's method describes. It is split by consecutive dates instead. Each five-minute source window belongs to one period. A rule may use earlier events across the boundary, as it would during monitoring, but a decision is scored only in the period of the event that completed it. Sources and accounts recur across periods, so this measures performance on later activity in the same service. It does not establish performance on unseen users or independent incidents. **This adaptation needs the supervisor's confirmation** ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)).
+- **Replay order.** The offline mapping keeps each row's original millisecond timestamp and CSV `index`. Events are sorted by original timestamp, then index, and inserted one at a time before the rules run, so a rule can never see a later event, even within the same second.
+- **Event IDs.** Each row gets a UUID v4 from a seeded random generator, so reruns give the same IDs. The RBA `index` and original timestamp are kept in a separate mapping file.
+
+**What the training weeks look like.** Grouping the six training weeks by source and clock-aligned five-minute start (no model fitted; validation and test not examined):
+
+| Training windows | Windows | Single-attempt windows | Share |
+|---|---:|---:|---:|
+| Label-negative | 2,204,133 | 1,851,793 | 84.01% |
+| Label-positive | 207,308 | 161,213 | 77.76% |
+| Total | 2,411,441 | 2,013,006 | 83.48% |
+
+The two most common inputs are one success (1, 0, 0) and one failure (1, 1, 1). 114,903 label-positive and 838,265 label-negative training windows have exactly (1, 1, 1), and a fitted Isolation Forest gives all of them the same score. So the three counts can only separate busier windows. Address reputation, which drives most positive labels, is invisible in activity counts. The model would train on the 2,204,133 label-negative windows if no more rows are excluded. This limits what the features can show; it does not predict the test results.
 - **Limits.** No office or shared-network meaning, no `rate_limited`, no unknown accounts, a high normal failure rate, address-level labels, and a class mix set by the original service, not by us. RBA comes from a consumer single-sign-on service, not an employee portal.
 
 ## 2. Splunk attack_data: suspicious spray examples
@@ -99,7 +112,7 @@ The first 12 weeks, split by consecutive dates, chosen before anyone has looked 
 - **What it is.** A real internet-facing SSH server log: `Invalid user`, `Failed password`, `Too many authentication failures` and a few `Accepted password` lines. Timestamps have no year and no timezone.
 - **Why it is not scored.** It has **no labels**. Loghub marks OpenSSH as unlabelled, and labelling it with our own rules would be circular. It also contains **real public IP addresses** and real reverse-DNS names, and Loghub says its logs are not anonymised.
 - **Licence and citation.** The Loghub README says the data is freely available for research and academic work; confirm the exact licence file before use. Cite: J. Zhu, S. He, P. He, J. Liu and M. R. Lyu, "Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics", ISSRE 2023.
-- **Use.** As a realism reference only: real attack rates, how many usernames a source tries, and common usernames, to make the suspicious office scenarios in the priority experiment believable. If any lines are ever replayed, replace every IP address with a synthetic one first.
+- **Use.** Proposed as a realism reference only, not yet downloaded or measured: attack rates, how many usernames a source tries, and common usernames, to inform the suspicious office scenarios. It comes from an internet-facing server, not an office, so it cannot show office realism. If used, the sample, extraction method and summary are recorded. If any lines are ever replayed, replace every IP address with a synthetic one first.
 
 ## 4. LANL cyber1: not used unless time allows
 
@@ -132,5 +145,5 @@ Keep downloaded datasets **outside the repository**, for example in a sibling fo
 |---|---|---|---|
 | RBA | Yes, 14 December 2026 (checksum matches) | Yes, timezone treated as UTC | Main evaluation data (agreed) |
 | Splunk T1110.003 | No | No | Optional demo fixture |
-| Loghub OpenSSH | No | n/a | Realism reference for priority scenarios |
+| Loghub OpenSSH | No | n/a | Proposed reference for priority scenarios (not yet used) |
 | LANL cyber1 | No | n/a | Not used for now |
