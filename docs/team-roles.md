@@ -64,7 +64,7 @@ The same work seen by layer, so every layer has a clear owner:
 
 ### Interface reviewers
 
-Each connection between two parts is checked from both sides.
+Each connection between two parts is checked from both sides, by someone who did not build it. Where the same people work on both sides, the check goes to another member ([how shared roles work](#how-shared-roles-work)).
 
 | Development role | Checks the interface with |
 |---|---|
@@ -76,7 +76,7 @@ Each connection between two parts is checked from both sides.
 
 ## Who does what
 
-The first name in each row leads the role; anyone after it helps. Blank rows are still to be agreed.
+The first name in each row leads the role; anyone after it helps. Blank rows are still to be agreed. How the work is shared inside a role is in [How shared roles work](#how-shared-roles-work).
 
 **Project roles**
 
@@ -99,6 +99,17 @@ The first name in each row leads the role; anyone after it helps. Blank rows are
 | ML Engineer | Sasmitha, Janitha |
 
 For the proposal, each member's title combines their roles, for example "Project Manager / Backend Developer (Portal and Accounts)". Add the course learning outcomes each member's tasks match; student IDs and courses are in [Team members](#team-members).
+
+## How shared roles work
+
+Most roles have two or three people. These rules keep shared work from overlapping and keep every person's contribution visible.
+
+- **One owner per task.** Every task in the Implementation Plan (P1, D2, M4 and so on) has exactly one owner, recorded in the plan's Owner column, in the project tracker and on its GitHub issue. Others may pair on it, but the owner answers for it from build to tests. Two people never build the same thing separately, which the unit warns against.
+- **What the lead does.** At the start of each phase, the lead proposes how the role's tasks are shared out so the load is even, and the team confirms it at the next meeting. The lead keeps the role's parts consistent (one approach, one code style, the agreed interfaces), checks the role's work is finished and tested before each milestone, and reports progress to the Project Manager. The lead does not have to do the most work.
+- **What helpers do.** Own the tasks they are given, from code to tests, and raise problems with the lead early.
+- **Independent checks.** Every pull request is reviewed by a member who did not write it. An interface check is done by someone who did not build either side. For example, Janitha and Sasmitha are on both Frontend and Detection, so the alert format between them (DP8) is checked by Eran or Dulmi.
+- **Credit.** Each person commits their own work and is assigned their own issues. When two people pair on a task, the commit carries a `Co-authored-by` line so both are credited. Everyone keeps their own contribution log, including for work inside a shared role, and the final report lists each member's tasks.
+- **Changes.** If someone is overloaded or unavailable, the lead moves tasks to another member of the role, and the change is recorded in the minutes and the tracker.
 
 ## Who is responsible for each deliverable
 
