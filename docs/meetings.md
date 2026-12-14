@@ -20,7 +20,7 @@ From the project audit of 14 December 2026. Record the outcome and date of each 
 
 Settled on 14 December 2026 (see Team decisions below): scope, the familiarity criterion, decision-time scoring, rule conventions, event format details, sending events outside sign-in, who tests the dashboard, the evaluation dataset, the frozen rule configuration and causal replay. Still open:
 
-1. Names of the five leads and their interface reviewers.
+1. Who takes each project role and technical area ([team-roles.md](team-roles.md#who-does-what)).
 2. A calendar date for the first event transfer.
 3. `account_known` in the event format, confirmed by the portal and monitoring API leads.
 4. **Date split for RBA.** Ask the supervisor to confirm chronological separation as the adaptation for a continuous log, in place of whole-scenario splits ([D-19](decisions.md#d-19-rba-is-the-main-evaluation-dataset)), or whether a small unseen scenario benchmark is also needed.
