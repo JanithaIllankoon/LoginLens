@@ -2,7 +2,7 @@
 
 Group 9 has five members. The work is split into **project roles**, which keep the project running, and **development roles**, which build the system, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). A role can have two or three people; the first name listed leads it and the others help. Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
 
-The members are listed below, and [who does what](#who-does-what) shows the roles filled so far. A Word version for the proposal and the Project Management Reports is [LoginLens Team Roles.docx](LoginLens%20Team%20Roles.docx); when roles change, update both. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+The members are listed below, and [who does what](#who-does-what) shows who holds each role. A Word version for the proposal and the Project Management Reports is [LoginLens Team Roles.docx](LoginLens%20Team%20Roles.docx); when roles change, update both. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
 
 ## Team members
 
@@ -36,17 +36,17 @@ These keep the project running. Each role has someone who covers it during asses
 
 ## Development roles
 
-The build is split by layer: one frontend developer, three backend developers (each with their own part of the server side) and one ML engineer. Security and DevOps work sits with the backend developer who runs the HTTPS setup. Task IDs are from the Implementation Plan.
+The build is split by layer: the frontend, three backend parts (each its own part of the server side) and ML. Security and DevOps work sits with Dulmi, Eran and Dulanjen, who run the HTTPS setup. Task IDs are from the Implementation Plan.
 
-| Development role | Layer | What they build | Tasks | Workload |
+| Members | Layer | What they build | Tasks | Workload |
 |---|---|---|---|---|
-| **Frontend Developer** | Frontend | Every screen in both apps: portal register, sign-in and home pages; dashboard layout, alert queue, alert detail and timeline, login history and review form; the Flask views that render them; styling to [BRAND.md](../branding/BRAND.md), accessibility and output escaping | Portal pages (with P3), B2 to B7 | Medium to high |
-| **Backend Developer (Portal and Accounts)** | Backend | Portal app and database, registration and sign-in logic, password hashing, sessions, rate limiting, login events, the outbox and its sender, outbox commands, CSRF; dashboard sign-in, roles and the create-admin command | P1 to P8, B1 | Medium |
-| **Backend Developer (API, Security and DevOps)** | Backend, security, DevOps | Monitoring app and database, the event API (token, field checks, duplicates), store-then-detect, detection rerun; Caddy and HTTPS certificates; GitHub Actions; encryption evidence | A1 to A5, I1, I3, I5 | Medium to high |
-| **Backend Developer (Detection Engine)** | Backend | The detection engine with no Flask imports, rules R1 to R3, alerts and evidence links, escalation, the R2 priority, rule tests, threshold selection and freeze | D1 to D4, D7, D8 | High |
-| **ML Engineer** | Data and ML | RBA data preparation, demo fixtures and replay, office scenario generator, five-minute windows and features, Isolation Forest, scoring rules and model, priority evaluation, results analysis | M1 to M7 | High |
+| **Janitha** (lead), **Sasmitha** (helps) | Frontend | Every screen in both apps: portal register, sign-in and home pages; dashboard layout, alert queue, alert detail and timeline, login history and review form; the Flask views that render them; styling to [BRAND.md](../branding/BRAND.md), accessibility and output escaping | Portal pages (with P3), B2 to B7 | Medium to high |
+| **Eran** (lead), **Dulmi** (helps) | Backend (portal and accounts) | Portal app and database, registration and sign-in logic, password hashing, sessions, rate limiting, login events, the outbox and its sender, outbox commands, CSRF; dashboard sign-in, roles and the create-admin command | P1 to P8, B1 | Medium |
+| **Dulmi** (lead), **Eran** (helps), **Dulanjen** (helps) | Backend (API), security, DevOps | Monitoring app and database, the event API (token, field checks, duplicates), store-then-detect, detection rerun; Caddy and HTTPS certificates; GitHub Actions; encryption evidence | A1 to A5, I1, I3, I5 | Medium to high |
+| **Janitha** (lead), **Sasmitha** (helps), **Dulanjen** (helps) | Backend (detection engine) | The detection engine with no Flask imports, rules R1 to R3, alerts and evidence links, escalation, the R2 priority, rule tests, threshold selection and freeze | D1 to D4, D7, D8 | High |
+| **Sasmitha** (lead), **Janitha** (helps) | Data and ML | RBA data preparation, demo fixtures and replay, office scenario generator, five-minute windows and features, Isolation Forest, scoring rules and model, priority evaluation, results analysis | M1 to M7 | High |
 
-Joint work: the first event transfer (I2) is run by the portal and API backend developers together. The demo script (I4) and setup instructions (I6) belong to the Technical Lead; the evidence archive (I7) to the Documentation Lead.
+Joint work: the first event transfer (I2) is run by Eran and Dulmi together. The demo script (I4) and setup instructions (I6) belong to Janitha and Sasmitha; the evidence archive (I7) to Dulmi.
 
 ### By layer
 
@@ -54,39 +54,39 @@ The same work seen by layer, so every layer has a clear owner:
 
 | Layer | What it includes | Owner |
 |---|---|---|
-| Frontend | Jinja2 templates, Bootstrap and the override stylesheet, page views, forms, accessibility (NFR16), escaping (NFR6) | Frontend Developer |
-| Backend | Flask apps, authentication, outbox and sender, event API, detection engine | The three backend developers, each for their own part |
-| Database | `portal.db` schema (P2); `monitor.db` schema (A1), agreed with the detection and frontend developers (DP2) | Portal and API backend developers |
-| ML and data | RBA preparation, scenarios, fixtures, Isolation Forest, evaluation scripts | ML Engineer |
-| Security | HTTPS, token, proxy secret, hashing, cookies, CSRF, escaping review | Security Lead, with each developer for their own code |
-| DevOps | Caddy, certificates, GitHub Actions, demo machine setup | Backend Developer (API, Security and DevOps) |
-| Testing | Each developer tests their own code; the Quality and Testing Lead sets the test plan and keeps the test run passing | Everyone, led by the Quality and Testing Lead |
+| Frontend | Jinja2 templates, Bootstrap and the override stylesheet, page views, forms, accessibility (NFR16), escaping (NFR6) | Janitha, Sasmitha |
+| Backend | Flask apps, authentication, outbox and sender, event API, detection engine | Eran, Dulmi (portal and accounts); Dulmi, Eran, Dulanjen (API); Janitha, Sasmitha, Dulanjen (detection engine) |
+| Database | `portal.db` schema (P2); `monitor.db` schema (A1), agreed with Janitha, Sasmitha and Dulanjen (DP2) | Eran, Dulmi (`portal.db`); Dulmi, Eran, Dulanjen (`monitor.db`) |
+| ML and data | RBA preparation, scenarios, fixtures, Isolation Forest, evaluation scripts | Sasmitha, Janitha |
+| Security | HTTPS, token, proxy secret, hashing, cookies, CSRF, escaping review | Eran, with each developer for their own code |
+| DevOps | Caddy, certificates, GitHub Actions, demo machine setup | Dulmi, Eran, Dulanjen |
+| Testing | Each developer tests their own code; Dulanjen sets the test plan and keeps the test run passing | Everyone, led by Dulanjen |
 
 ### Interface reviewers
 
 Each connection between two parts is checked from both sides, by someone who did not build it. Where the same people work on both sides, the check goes to another member ([how shared roles work](#how-shared-roles-work)).
 
-| Development role | Checks the interface with |
+| Members (part) | Checks the interface with |
 |---|---|
-| Frontend Developer | Detection Engine (alert record and explanation format, DP8); Portal and Accounts (portal forms) |
-| Backend Developer (Portal and Accounts) | API, Security and DevOps (event format and transfer) |
-| Backend Developer (API, Security and DevOps) | Portal and Accounts; Detection Engine (engine interface, DP7) |
-| Backend Developer (Detection Engine) | API, Security and DevOps; Frontend; ML Engineer |
-| ML Engineer | Detection Engine (shared engine used offline) |
+| Janitha, Sasmitha (frontend) | Janitha, Sasmitha, Dulanjen (detection engine: alert record and explanation format, DP8); Eran, Dulmi (portal and accounts: portal forms) |
+| Eran, Dulmi (portal and accounts) | Dulmi, Eran, Dulanjen (API, security and DevOps: event format and transfer) |
+| Dulmi, Eran, Dulanjen (API, security and DevOps) | Eran, Dulmi (portal and accounts); Janitha, Sasmitha, Dulanjen (detection engine: engine interface, DP7) |
+| Janitha, Sasmitha, Dulanjen (detection engine) | Dulmi, Eran, Dulanjen (API, security and DevOps); Janitha, Sasmitha (frontend); Sasmitha, Janitha (ML) |
+| Sasmitha, Janitha (ML) | Janitha, Sasmitha, Dulanjen (detection engine: shared engine used offline) |
 
 ## Who does what
 
-The first name in each row leads the role; anyone after it helps. Blank rows are still to be agreed. How the work is shared inside a role is in [How shared roles work](#how-shared-roles-work).
+The first name in each row leads the role; anyone after it helps. How the work is shared inside a role is in [How shared roles work](#how-shared-roles-work).
 
 **Project roles**
 
 | Project role | Members |
 |---|---|
 | Project Manager | Eran |
-| Technical Lead | Janitha |
-| Security Lead | |
-| Quality and Testing Lead | |
-| Documentation and Presentation Lead | |
+| Technical Lead | Janitha, Sasmitha |
+| Security Lead | Eran |
+| Quality and Testing Lead | Dulanjen |
+| Documentation and Presentation Lead | Dulmi |
 
 **Development roles**
 
@@ -105,17 +105,17 @@ For the proposal, each member's title combines their roles, for example "Project
 Most roles have two or three people. These rules keep shared work from overlapping and keep every person's contribution visible.
 
 - **One owner per task.** Every task in the Implementation Plan (P1, D2, M4 and so on) has exactly one owner, recorded in the plan's Owner column, in the project tracker and on its GitHub issue. Others may pair on it, but the owner answers for it from build to tests. Two people never build the same thing separately, which the unit warns against.
-- **What the lead does.** At the start of each phase, the lead proposes how the role's tasks are shared out so the load is even, and the team confirms it at the next meeting. The lead keeps the role's parts consistent (one approach, one code style, the agreed interfaces), checks the role's work is finished and tested before each milestone, and reports progress to the Project Manager. The lead does not have to do the most work.
+- **What the lead does.** At the start of each phase, the lead proposes how the role's tasks are shared out so the load is even, and the team confirms it at the next meeting. The lead keeps the role's parts consistent (one approach, one code style, the agreed interfaces), checks the role's work is finished and tested before each milestone, and reports progress to Eran. The lead does not have to do the most work.
 - **What helpers do.** Own the tasks they are given, from code to tests, and raise problems with the lead early.
-- **Independent checks.** Every pull request is reviewed by a member who did not write it. An interface check is done by someone who did not build either side. For example, Janitha and Sasmitha are on both Frontend and Detection, so the alert format between them (DP8) is checked by Eran or Dulmi.
+- **Independent checks.** Every pull request is reviewed by a member who did not write it. An interface check is done by someone who did not build either side. For example, Janitha and Sasmitha are on both the frontend and the detection engine, so the alert format between them (DP8) is checked by Eran or Dulmi.
 - **Credit.** Each person commits their own work and is assigned their own issues. When two people pair on a task, the commit carries a `Co-authored-by` line so both are credited. Everyone keeps their own contribution log, including for work inside a shared role, and the final report lists each member's tasks.
 - **Changes.** If someone is overloaded or unavailable, the lead moves tasks to another member of the role, and the change is recorded in the minutes and the tracker.
 
 ## Who is responsible for each deliverable
 
-**R** does the work, **A** signs it off (one person), **C** is consulted, **I** is kept informed. "All" means every member contributes their own part.
+**R** does the work, **A** signs it off (one person; where two people hold a role, its lead, the first name), **C** is consulted, **I** is kept informed. Each column is one project role, headed by the people who hold it.
 
-| Deliverable | Project Manager | Technical Lead | Security Lead | Quality and Testing Lead | Documentation Lead |
+| Deliverable | Eran (Project Manager) | Janitha, Sasmitha (Technical) | Eran (Security) | Dulanjen (Quality and Testing) | Dulmi (Docs) |
 |---|---|---|---|---|---|
 | Project proposal and group contract | A, R | C | C | C | R |
 | Schedule, tracker and Project Management Reports | A, R | I | I | I | C |
