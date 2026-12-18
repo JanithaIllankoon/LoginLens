@@ -50,6 +50,7 @@ One row per agreed decision, newest last. Link to the decision record where ther
 | 14 December 2026 | Offline replay inserts events one at a time in original order; trigger convention | Group 9 | [D-21](decisions.md#d-21-causal-offline-replay) |
 | 15 December 2026 | Remaining technical decisions settled: account_known kept, schemas and formats, Python 3.12, Flask-WTF, date split, archive in MS Teams, milestone targets | Technical Lead | [D-23](decisions.md#d-23-remaining-technical-decisions-settled) |
 | 15 December 2026 | Future implementations trimmed to eight | Technical Lead | [D-24](decisions.md#d-24-future-implementations-trimmed) |
+| 18 December 2026 | Supervisor approved the proposal; the approved version, not the Canvas copy, is what the team builds from | Supervisor, recorded by Technical Lead | [D-25](decisions.md#d-25-the-supervisor-approved-proposal-is-the-baseline) |
 | To be recorded | Supervisor allowed public datasets (for example Kaggle) or our own data for testing | Supervisor | [D-17](decisions.md#d-17-test-data-public-datasets-or-our-own) |
 
 ## Milestone record

@@ -192,3 +192,11 @@ Records D-10 to D-16 come from the project audit of 14 December 2026 and were ag
 - **Decision.** Keep eight, grouped by theme: R4, R5, context flags (one entry for all four), device and location signals, live ML scoring, alert notifications, validation on real organisational data, and production readiness (admin multi-factor sign-in, server database and job queue, token rotation or mutual TLS, backups and monitoring). Summary charts and re-checking late events are dropped.
 - **Consequence.** The future work section reads as a short, credible roadmap.
 
+
+## D-25 The supervisor-approved proposal is the baseline
+
+- **Status.** Approved by the supervisor on 18 December 2026 in the Group 9 chat ("Please go ahead and submit this", 13:47), in reply to *Group 9 - LoginLens Project Proposal (team, fixed).docx*. Recorded by the Technical Lead the same day.
+- **Context.** The copy uploaded to Canvas on 18 December is a different version. It replaces the supervisor's two research questions with one asking whether alert reasons and timelines lead to better decisions, trains Isolation Forest on records exported from our own portal instead of the RBA date split, marks shared-network activity as not flagged although R2 still fires on it, and runs to 27 pages against 21.
+- **Decision.** Implementation, tests and the final report follow the approved version, kept as [LoginLens Project Proposal.docx](LoginLens%20Project%20Proposal.docx) with its [PDF](LoginLens%20Project%20Proposal.pdf). It matches the other documents in `docs/`, so nothing else changes.
+- **Rejected.** Building from the Canvas copy. Its research question needs a comparison study the plan does not include, and its ML method contradicts its own requirements (FR28, FR29, FR31).
+- **Consequence.** Where the two copies differ, the approved version wins. Whether the Canvas copy is replaced is for the team and the supervisor to settle; it does not change what is built.
