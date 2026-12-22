@@ -136,7 +136,7 @@ Week numbers follow the supervisor's brief. Each goal is due by the end of its l
 
 ## Team
 
-Group 9 members: Eran (team leader), Dulmi, Janitha, Sasmitha and Dulanjen. Courses are in [docs/team-roles.md](docs/team-roles.md#team-members). Student IDs and contact details are not kept in this repository.
+Group 9 members: Eran (team leader), Dulmi, Janitha, Sasmitha and Dulanjen. Student IDs and courses are in [docs/team-roles.md](docs/team-roles.md#team-members).
 
 Project roles keep the project running and development roles build it. The first name leads; anyone after it helps. Full duties, interface reviewers and who signs off each deliverable are in [docs/team-roles.md](docs/team-roles.md).
 

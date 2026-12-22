@@ -6,13 +6,13 @@ The members are listed below, and [who does what](#who-does-what) shows who hold
 
 ## Team members
 
-| Name | Course | Note |
-|---|---|---|
-| Eran | Cyber Security | Team leader |
-| Dulanjen | Computer Science, majoring in Cybersecurity | |
-| Janitha | Software Engineering | |
-| Dulmi | Computer Science, majoring in Cybersecurity | |
-| Sasmitha | Software Engineering | |
+| Name | Student ID | Course | Note |
+|---|---|---|---|
+| Eran | 10675869 | Cyber Security | Team leader |
+| Dulanjen | 10675514 | Computer Science, majoring in Cybersecurity | |
+| Janitha | 10704397 | Software Engineering | |
+| Dulmi | 10676380 | Computer Science, majoring in Cybersecurity | |
+| Sasmitha | 10684114 | Software Engineering | |
 
 ## Project roles
 
