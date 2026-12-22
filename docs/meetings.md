@@ -57,7 +57,7 @@ One row per agreed decision, newest last. Link to the decision record where ther
 
 | Milestone | Target date | Actual date | Evidence |
 |---|---|---|---|
-| First authenticated event transfer (portal attempt → outbox → monitor row) | End of Week 3 | | |
-| R1–R3 raise explained alerts and a review is saved | End of Week 6 | | |
-| Settings frozen before the held-out test | Week 7 | | |
-| Full one-run demo rehearsed | Week 10 | | |
+| First authenticated event transfer (portal attempt → outbox → monitor row) | 28 December 2026 | | |
+| R1–R3 raise explained alerts and a review is saved | 15 January 2027 | | |
+| Settings frozen before the held-out test | 15 January 2027 | | |
+| Full one-run demo rehearsed | 5 February 2027 | | |

@@ -1,7 +1,5 @@
 # LoginLens supervisor preview
 
-For the supervisor meeting, open [Start here.html](pack/Start%20here.html) locally with the [pack](pack/) folder intact. To share the interactive preview by itself, send [LoginLens.html](pack/LoginLens.html). The [17 individual screenshots](pack/Screens/) and the [shared-network comparison](pack/Shared-network-priority.png) are also available as PNGs.
-
 Open [the screen preview](index.html) in a browser. Press **Esc** for the [screen menu](index.html#screens). The preview runs locally with fictional data and the existing brand assets. It needs no server or real login. The final desktop design uses sharp corners, solid fills, a black sidebar and text labels for priority and review status.
 
 ## Suggested walkthrough
@@ -28,4 +26,4 @@ The Evaluation Plan v0.7, FR19, FR21–25, FR32–35 and decisions D-12 through 
 
 ## Exporting the screens
 
-The supplied standalone LoginLens.html works by itself. To regenerate it and the 17 screen PNGs from the repository, run `node docs/supervisor-preview/export.cjs "output-folder"` with Node.js, Playwright and its Chromium browser available. Set `LOGINLENS_CHROMIUM` if using a separate Chromium executable. The exporter embeds the styles, JavaScript and SVG logos. It only writes the portable HTML and Screens directory.
+The exported pack is not stored here. To create a standalone `LoginLens.html` and the 17 screen PNGs, run `node docs/supervisor-preview/export.cjs "output-folder"` with Node.js, Playwright and its Chromium browser available. Set `LOGINLENS_CHROMIUM` if using a separate Chromium executable. The exporter embeds the styles, JavaScript and SVG logos.
