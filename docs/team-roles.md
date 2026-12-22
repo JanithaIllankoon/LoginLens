@@ -2,7 +2,7 @@
 
 Group 9 has five members. The work is split into **project roles**, which keep the project running, and **development roles**, which build the system, the way earlier CSG3101 groups combined them (for example "Project Manager / Backend Developer"). A role can have two or three people; the first name listed leads it and the others help. Everyone writes code, as the unit asks: technical work is never left to one person, and nobody does only management.
 
-The members are listed below, and [who does what](#who-does-what) shows who holds each role. A Word version for the proposal and the Project Management Reports is [LoginLens Team Roles.docx](LoginLens%20Team%20Roles.docx); when roles change, update both. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
+The members are listed below, and [who does what](#who-does-what) shows who holds each role. A Word version for the proposal and the Project Management Reports is kept in the Group 9 MS Teams files; when roles change, update both. The [assignment table](#who-does-what) is what the proposal's *Team Capability Alignment* section is built from (role, course and the course learning outcomes each person's tasks match).
 
 ## Team members
 
@@ -98,7 +98,7 @@ The first name in each row leads the role; anyone after it helps. How the work i
 | Backend Developer (Detection Engine) | Janitha, Sasmitha, Dulanjen |
 | ML Engineer | Sasmitha, Janitha |
 
-For the proposal, each member's title combines their roles, for example "Project Manager / Backend Developer (Portal and Accounts)". Add the course learning outcomes each member's tasks match; student IDs and courses are in [Team members](#team-members).
+For the proposal, each member's title combines their roles, for example "Project Manager / Backend Developer (Portal and Accounts)". Add the course learning outcomes each member's tasks match; courses are in [Team members](#team-members).
 
 ## How shared roles work
 

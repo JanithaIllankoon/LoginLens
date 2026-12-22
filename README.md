@@ -68,9 +68,9 @@ flowchart LR
 
 | Document | Contents |
 |---|---|
-| [Project Proposal](docs/LoginLens%20Project%20Proposal.docx) ([PDF](docs/LoginLens%20Project%20Proposal.pdf)) | The final proposal, approved by the supervisor on 18 December 2026. This is the version the team builds from ([D-25](docs/decisions.md#d-25-the-supervisor-approved-proposal-is-the-baseline)). |
+| Project Proposal (kept in the Group 9 MS Teams files) | The final proposal, approved by the supervisor on 18 December 2026. This is the version the team builds from ([D-25](docs/decisions.md#d-25-the-supervisor-approved-proposal-is-the-baseline)). |
 | [Architecture](docs/architecture.md) | Components, login sequence, data model, security, failure handling ([architecture](docs/diagrams/architecture-diagram.png), [component](docs/diagrams/component-diagram.png) and [deployment](docs/diagrams/deployment-diagram.png) and [use case](docs/diagrams/use-case-diagram.png) diagrams) |
-| [Team roles](docs/team-roles.md) ([Word version](docs/LoginLens%20Team%20Roles.docx)) | Members, project roles, development roles (frontend, backend, ML), team capability alignment and who signs off each deliverable |
+| [Team roles](docs/team-roles.md) | Members, project roles, development roles (frontend, backend, ML), team capability alignment and who signs off each deliverable |
 | [Detection rules](docs/detection-rules.md) | R1–R3, future rules and flags, and the ideas we considered |
 | [Login event format](docs/event-format.md) | The contract between the portal and the monitoring API |
 | [Deployment and HTTPS demo](docs/deployment.md) | Ports, Caddy setup and how to show the traffic is encrypted and authenticated |
@@ -136,7 +136,7 @@ Week numbers follow the supervisor's brief. Each goal is due by the end of its l
 
 ## Team
 
-Group 9 members: Eran (team leader), Dulmi, Janitha, Sasmitha and Dulanjen. Full names, student IDs and courses are in [docs/team-roles.md](docs/team-roles.md#team-members).
+Group 9 members: Eran (team leader), Dulmi, Janitha, Sasmitha and Dulanjen. Courses are in [docs/team-roles.md](docs/team-roles.md#team-members). Student IDs and contact details are not kept in this repository.
 
 Project roles keep the project running and development roles build it. The first name leads; anyone after it helps. Full duties, interface reviewers and who signs off each deliverable are in [docs/team-roles.md](docs/team-roles.md).
 
