@@ -1,6 +1,8 @@
 # Monitoring app
 
-Planned. No code yet.
+The app runs, but the API, rules and dashboard are not built yet. [CONTRIBUTING.md](../CONTRIBUTING.md#where-each-task-goes) shows where each task goes.
+
+Run `flask` commands from this folder: `flask run`, `flask init-db`, `flask routes`.
 
 Flask app with its own SQLite database. Will contain:
 

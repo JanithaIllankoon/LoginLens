@@ -1,6 +1,6 @@
 # Progress checklist
 
-✅ done · 🔄 in progress · ⬜ not started. Last updated 22 December 2026. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
+✅ done · 🔄 in progress · ⬜ not started. Last updated 23 December 2026. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
 
 ## Planning and design
 
@@ -20,9 +20,9 @@
 | | Task | Planned start | Deadline | Owner |
 |---|---|---|---|---|
 | 🔄 | GitHub repository (done), then branch rules, issues and reviewers | 19 Dec | 20 Dec | Janitha, Sasmitha |
-| ⬜ | Two Flask apps with pinned dependencies and private settings | 19 Dec | 22 Dec | Eran, Dulmi, Dulanjen |
-| ⬜ | Caddy with trusted local HTTPS | 20 Dec | 23 Dec | Eran, Dulmi, Dulanjen |
-| ⬜ | pytest and GitHub Actions | 21 Dec | 23 Dec | Dulanjen, Eran, Dulmi |
+| 🔄 | Two Flask apps with pinned dependencies and private settings | 19 Dec | 22 Dec | Eran, Dulmi, Dulanjen |
+| 🔄 | Caddy with trusted local HTTPS | 20 Dec | 23 Dec | Eran, Dulmi, Dulanjen |
+| 🔄 | pytest and GitHub Actions | 21 Dec | 23 Dec | Dulanjen, Eran, Dulmi |
 | ⬜ | First sign-in event sent over HTTPS and stored once | 22 Dec | 28 Dec | Eran, Dulmi, Dulanjen |
 
 ## Building the system

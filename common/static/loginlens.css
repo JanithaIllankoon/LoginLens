@@ -1,0 +1,70 @@
+/* LoginLens overrides for Bootstrap. The rules come from branding/BRAND.md. */
+
+:root {
+  --ll-red: #c8102e;
+  --ll-ink: #0a0a0a;
+  --ll-white: #ffffff;
+  --ll-graphite: #5c5c5c;
+  --ll-ash: #bfbfbf;
+  --ll-paper: #f2f2f2;
+  --ll-rule: #d9d9d9;
+  --bs-body-color: var(--ll-ink);
+  --bs-body-font-family: Inter, system-ui, "Segoe UI", Arial, sans-serif;
+  --bs-secondary-color: var(--ll-graphite);
+}
+
+/* square corners and no shadows, everywhere */
+*, *::before, *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+h1, h2, h3 { font-weight: 800; }
+
+:focus-visible {
+  outline: 3px solid var(--ll-ink) !important;
+  outline-offset: 2px;
+}
+
+.card, .form-control, .form-select { border: 2px solid var(--ll-ink); }
+
+/* buttons: red is never used here */
+.btn-primary {
+  --bs-btn-bg: var(--ll-ink);
+  --bs-btn-border-color: var(--ll-ink);
+  --bs-btn-hover-bg: #333333;
+  --bs-btn-hover-border-color: #333333;
+  --bs-btn-active-bg: #333333;
+  --bs-btn-active-border-color: #333333;
+}
+.btn-secondary {
+  --bs-btn-color: var(--ll-ink);
+  --bs-btn-bg: var(--ll-white);
+  --bs-btn-border-color: var(--ll-ink);
+  --bs-btn-border-width: 2px;
+  --bs-btn-hover-bg: #333333;
+  --bs-btn-hover-border-color: #333333;
+  --bs-btn-active-bg: #333333;
+  --bs-btn-active-border-color: #333333;
+}
+
+/* priority badges, for example: <span class="badge priority-high">High</span> */
+.badge { border: 2px solid; }
+.priority-high { color: var(--ll-white); background: var(--ll-red); border-color: var(--ll-red); }
+.priority-medium { color: var(--ll-red); background: var(--ll-white); border-color: var(--ll-red); }
+.priority-low { color: var(--ll-graphite); background: var(--ll-white); border-color: var(--ll-graphite); }
+
+/* status badges, always in their own column next to priority */
+.status-pending { color: var(--ll-ink); background: var(--ll-white); border-color: var(--ll-ink); }
+.status-reviewed { color: var(--ll-white); background: var(--ll-ink); border-color: var(--ll-ink); }
+.status-dismissed { color: var(--ll-graphite); background: var(--ll-paper); border-color: var(--ll-paper); }
+
+/* dashboard frame */
+.dashboard { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.sidebar { background: var(--ll-ink); color: var(--ll-ash); padding: 1.5rem 1rem; }
+.sidebar img { width: 180px; margin-bottom: 3rem; }
+
+@media (max-width: 768px) {
+  .dashboard { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar img { margin-bottom: 0; }
+}

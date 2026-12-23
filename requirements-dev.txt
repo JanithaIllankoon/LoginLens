@@ -1,0 +1,4 @@
+# everything needed to run both apps and the tests
+-r portal/requirements.txt
+-r monitor/requirements.txt
+pytest==9.2.0

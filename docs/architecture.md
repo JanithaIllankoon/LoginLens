@@ -2,7 +2,7 @@
 
 LoginLens is two Flask applications, each with its own SQLite database, connected by an authenticated HTTPS API. Detection runs inside the monitoring app every time a new login event is stored. The offline Isolation Forest experiment imports the same rule code, so the rules scored offline are the rules that run live.
 
-This is a design. No component has been built yet.
+This is the design. The skeleton of both apps exists, but no component below is finished yet.
 
 The architecture is modelled in UML in one draw.io file, [diagrams/loginlens-architecture.drawio](diagrams/loginlens-architecture.drawio), with three pages. The PNG renders below are for the proposal, slides and report.
 

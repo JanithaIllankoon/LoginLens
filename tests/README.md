@@ -1,8 +1,8 @@
 # Tests
 
-Planned. No tests yet.
+Run `python -m pytest` from the repository folder. The tests so far cover the app setup: proxy secret, cookie flags, databases and the detection engine shell.
 
-pytest suites using the Flask test client. Required checks include:
+Still to write, with the feature they belong to:
 
 - the API rejects a missing or invalid service token
 - a regular employee can't open the admin dashboard
