@@ -39,3 +39,8 @@ datasets/
 Thumbs.db
 desktop.ini
 ~$*
+
+# sqlite working files
+*.db-journal
+*.db-wal
+*.db-shm

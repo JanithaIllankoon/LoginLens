@@ -1,0 +1,23 @@
+# HTTPS for both apps. Details: docs/deployment.md
+{
+	local_certs
+	# trusting the local CA is a separate step you run yourself: caddy trust
+	skip_install_trust
+	auto_https disable_redirects
+	# this computer only. without it, others on the same network can connect
+	default_bind 127.0.0.1 ::1
+}
+
+# monitoring app
+https://localhost:8443 {
+	reverse_proxy 127.0.0.1:5002 {
+		header_up X-LoginLens-Proxy {env.PROXY_SECRET}
+	}
+}
+
+# employee portal
+https://localhost:8444 {
+	reverse_proxy 127.0.0.1:5001 {
+		header_up X-LoginLens-Proxy {env.PROXY_SECRET}
+	}
+}

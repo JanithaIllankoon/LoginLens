@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="dashboard">
+  <nav class="sidebar" aria-label="Main">
+    <img src="{{ url_for('common.static', filename='loginlens-logo-dark.svg') }}" alt="LoginLens">
+    {# B2: links to the alert queue and login history #}
+  </nav>
+  <main class="p-4 p-lg-5">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="container py-5">
+  <img src="{{ url_for('common.static', filename='loginlens-logo.svg') }}" alt="LoginLens" width="200" class="mb-5">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

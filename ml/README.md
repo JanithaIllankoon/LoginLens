@@ -1,6 +1,6 @@
 # Offline ML experiment
 
-Planned. No code yet.
+Planned. No code yet. Install its packages with `python -m pip install -r ml/requirements.txt`, and run scripts from the repository folder so they can import `monitor.detection`.
 
 One standalone Python script (no notebook required) that groups events into five-minute windows per source, trains Isolation Forest on normal training windows, and compares it with rules R1–R3 on the same held-out windows. Features: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 

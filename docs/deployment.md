@@ -2,7 +2,7 @@
 
 This is how LoginLens runs for development and the Week 10 demo, and how we show that traffic between the two apps is encrypted and authenticated. The supervisor's brief asks for "a documented way to demonstrate encrypted communication between the Flask applications"; this page is that.
 
-The brief names Caddy as one option for HTTPS. Using it is the team's implementation choice (see [D-07](decisions.md#d-07-caddy-for-https)). This page is a plan: none of it has been set up yet.
+The brief names Caddy as one option for HTTPS. Using it is the team's implementation choice (see [D-07](decisions.md#d-07-caddy-for-https)). The `Caddyfile` and both apps run. The event sender and the demos below are not built yet.
 
 **The one-machine layout below is the assessed path.** All demo evidence is captured on it.
 
@@ -31,12 +31,14 @@ Exactly two hops are plain HTTP: Caddy :8444 → portal `127.0.0.1:5001`, and Ca
 
 ## Caddy configuration
 
-Starting `Caddyfile` (to be confirmed when the HTTPS setup is built):
+The [Caddyfile](../Caddyfile) in the repository:
 
 ```
 {
 	local_certs
+	skip_install_trust
 	auto_https disable_redirects
+	default_bind 127.0.0.1 ::1
 }
 
 https://localhost:8443 {
@@ -53,7 +55,10 @@ https://localhost:8444 {
 ```
 
 - `local_certs` makes Caddy issue certificates from its own local certificate authority (CA). No internet access or domain name is needed.
+- `skip_install_trust` stops Caddy from adding its CA to the computer without asking. Each person runs `caddy trust` once instead.
+- `default_bind` keeps Caddy on this computer. Without it, other machines on the same network could open both apps. Remove it only for the two-machine fallback.
 - `auto_https disable_redirects` stops Caddy from also opening port 80 for HTTP-to-HTTPS redirects.
+- `localhost` can be `127.0.0.1` or `::1`, so a local sign-in may be recorded with either as its `source`.
 - Caddy sets `X-Forwarded-For` to the real client address and ignores any value the client sends, because no trusted proxies are configured.
 - `header_up` sets `X-LoginLens-Proxy` to the value of `PROXY_SECRET` from the environment, replacing any value a client sends. Caddy and both apps read the same `PROXY_SECRET`.
 
@@ -75,10 +80,12 @@ Each app first checks that the request carries `X-LoginLens-Proxy` matching `PRO
 
 ## Start-up order
 
-1. Copy `.env.example` to `.env` and fill in the values.
-2. Start the monitoring app on `127.0.0.1:5002`.
-3. Start the portal on `127.0.0.1:5001`.
-4. Start Caddy with the `Caddyfile`.
+`python scripts/dev.py` does steps 2 to 4 in one terminal. To run each part yourself:
+
+1. Run `scripts/setup.py` once. It creates `.env` and both databases.
+2. Start the monitoring app on `127.0.0.1:5002` (`flask run` in `monitor/`).
+3. Start the portal on `127.0.0.1:5001` (`flask run` in `portal/`).
+4. Start Caddy (`caddy run --envfile .env` in the repository folder).
 5. Start the outbox sender (`flask outbox send --watch` in the portal folder). Sign-in works without it, but events stay `pending` until it runs.
 6. Open `https://localhost:8444` (portal) and `https://localhost:8443` (dashboard).
 

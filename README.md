@@ -8,7 +8,7 @@ LoginLens records employee sign-ins, detects suspicious activity and shows admin
 
 CSG3101 Applied Project, Group 9, Edith Cowan University. Supervisor: Kavindu Yakupitiya.
 
-> **Status:** design finished, development starting. There is no runnable code yet.
+> **Status:** development started. Both apps run behind HTTPS, but the features are not built yet.
 
 ## How it works
 
@@ -20,6 +20,43 @@ CSG3101 Applied Project, Group 9, Edith Cowan University. Supervisor: Kavindu Ya
 See the [dashboard preview](docs/diagrams/dashboard-preview.png) and the [architecture diagram](docs/diagrams/high-level-architecture.png).
 
 **Built with:** Python, Flask, SQLite, Bootstrap, Caddy, scikit-learn and pytest.
+
+## Getting started
+
+You need [Git](https://git-scm.com), [Python 3.12](https://www.python.org/downloads/) and [Caddy 2](https://caddyserver.com/docs/install). On Windows:
+
+```
+winget install Python.Python.3.12
+winget install CaddyServer.Caddy
+```
+
+Open a new terminal, then run these from the repository folder:
+
+| Step | Windows (PowerShell) | macOS, Linux |
+|---|---|---|
+| 1. Set up | `py -3.12 scripts/setup.py` | `python3.12 scripts/setup.py` |
+| 2. Activate | `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+| 3. Run everything | `python scripts/dev.py` | `python scripts/dev.py` |
+| 4. First time only, in a second terminal while step 3 runs | `caddy trust` | `caddy trust` |
+
+Step 1 installs the packages, writes `.env` with new secrets and creates both databases. Step 4 makes your browser accept Caddy's local certificates. It adds a certificate authority to your computer, and `caddy untrust` removes it.
+
+Open the portal at https://localhost:8444 and the dashboard at https://localhost:8443. Run the tests with `python -m pytest`.
+
+If PowerShell refuses to activate, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `portal/` | Employee portal |
+| `monitor/` | Event API and admin dashboard, with the rules in `monitor/detection/` |
+| `common/` | Security setup, database access and page style used by both apps |
+| `ml/`, `scenarios/` | Offline experiment, and test and demo data |
+| `tests/` | pytest tests, also run by GitHub Actions on every push |
+| `scripts/` | Setup and run scripts |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) shows which file each task belongs in and how to get a change into `main`.
 
 ## Milestones
 

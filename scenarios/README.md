@@ -1,6 +1,6 @@
 # Scenarios and evaluation data
 
-Planned. No files yet. Large downloaded datasets are kept outside the repository (see [docs/datasets.md](../docs/datasets.md#storage)).
+Planned. Only the empty fixture file with the agreed columns exists (`fixtures/fixtures.csv`). Large downloaded datasets are kept outside the repository (see [docs/datasets.md](../docs/datasets.md#storage)).
 
 The data has three parts ([D-19](../docs/decisions.md#d-19-rba-is-the-main-evaluation-dataset)):
 
