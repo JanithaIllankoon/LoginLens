@@ -56,4 +56,38 @@ def events_in_window(
     return [LoginEvent(*row) for row in rows]
 
 
-RULES: dict[str, Rule] = {}
+def _clock(event: LoginEvent) -> str:
+    return event.timestamp[11:16]
+
+
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
+
+
+def check_r1(event: LoginEvent, conn: sqlite3.Connection) -> Finding | None:
+    """Repeated failures: many unsuccessful attempts on one account."""
+    if event.result not in UNSUCCESSFUL:
+        return None
+    failures = [e for e in events_in_window("account_id", event, conn)
+                if e.result in UNSUCCESSFUL]
+    if len(failures) < config.R1_MIN_FAILURES:
+        return None
+
+    sources = {e.source for e in failures}
+    return Finding(
+        rule_id="R1",
+        key_type="account",
+        key_value=event.account_id,
+        window_start=window_start(event),
+        window_end=event.timestamp,
+        event_ids=tuple(e.event_id for e in failures),
+        explanation=(
+            f"{len(failures)} failed sign-ins for {event.account_id} between "
+            f"{_clock(failures[0])} and {_clock(event)} from "
+            f"{_count(len(sources), 'source')}."
+        ),
+        base_priority="medium",
+    )
+
+
+RULES: dict[str, Rule] = {"R1": check_r1}
