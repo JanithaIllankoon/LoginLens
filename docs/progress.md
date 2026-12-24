@@ -37,7 +37,7 @@
 | ⬜ | Dashboard sign-in, roles and layout | 23 Dec | 29 Dec | Janitha, Sasmitha, Eran, Dulmi |
 | ⬜ | Login history and alert queue | 27 Dec | 5 Jan | Janitha, Sasmitha |
 | ⬜ | Alert timeline and saved reviews | 3 Jan | 11 Jan | Janitha, Sasmitha, Eran, Dulmi |
-| 🔄 | RBA data (downloaded) split and prepared, office scenarios generated | 15 Dec | 7 Jan | Sasmitha, Janitha |
+| 🔄 | RBA data split and prepared (done), office scenario generator (done), final office scenarios generated after the thresholds are frozen | 15 Dec | 7 Jan | Sasmitha, Janitha |
 | ⬜ | Rules and dashboard tested, integration complete | 3 Jan | 15 Jan | Everyone |
 | ⬜ | Security and reliability testing | 10 Jan | 17 Jan | Dulanjen, Eran, Dulmi |
 
