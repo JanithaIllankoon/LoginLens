@@ -9,10 +9,12 @@ It reads ../LoginLens-data/rba/rba-dataset.zip and writes two files to
 ../LoginLens-data/prepared/: the events, and a mapping back to the original rows.
 Only the manifest, scenarios/rba-manifest.json, belongs in the repository.
 
-Example, one RBA row (unused columns left out) and the event it becomes:
+Example, the first RBA row (unused columns left out) and the event it becomes:
 
-    2020-02-03 12:43:30.772, user -43244, 10.0.65.171, successful False, attack IP True
-    2020-02-03T12:43:30Z, account -43244, 10.0.65.171, failure, is_attack_ip true, history
+    2020-02-03 12:43:30.772, user -4324475583306591935, 10.0.65.171,
+        successful False, attack IP False, takeover False
+    2020-02-03T12:43:30Z, account -4324475583306591935, 10.0.65.171,
+        failure, is_attack_ip false, is_account_takeover false, history
 """
 
 import argparse
