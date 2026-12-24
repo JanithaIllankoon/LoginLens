@@ -8,6 +8,11 @@ Run it from the repository folder:
 It reads ../LoginLens-data/rba/rba-dataset.zip and writes two files to
 ../LoginLens-data/prepared/: the events, and a mapping back to the original rows.
 Only the manifest, scenarios/rba-manifest.json, belongs in the repository.
+
+Example, one RBA row (unused columns left out) and the event it becomes:
+
+    2020-02-03 12:43:30.772, user -43244, 10.0.65.171, successful False, attack IP True
+    2020-02-03T12:43:30Z, account -43244, 10.0.65.171, failure, is_attack_ip true, history
 """
 
 import argparse
@@ -30,6 +35,15 @@ MANIFEST = REPOSITORY / "scenarios" / "rba-manifest.json"
 RBA_CSV = "rba-dataset.csv"
 RBA_MD5 = "cc1b1078b3929650e6c08678caffcc57"  # as published on Zenodo
 
+# Works like studying for an exam:
+#   history     2 weeks   background for lookups, never scored
+#   train       6 weeks   the model learns from this
+#   validation  2 weeks   the mock exam, used to choose the limits
+#   test        2 weeks   the real exam, scored once at the very end
+#
+# Split by date, not randomly. A random split would let the model learn from
+# logins that happened after the ones it is tested on, like seeing the exam early.
+#
 # UTC dates. Each part starts at 00:00 on its start date and stops just before
 # its end date. Agreed before any results (D-19), so don't change them.
 SPLITS = (
@@ -58,7 +72,11 @@ class PreparedRow(NamedTuple):
 
 
 def split_for(original_timestamp: str) -> str | None:
-    """Which part of the 12 weeks a row belongs to, or None if it is outside."""
+    """Which part of the 12 weeks a row belongs to, or None if it is outside.
+
+    2020-02-16 23:59:59.999 is history. One millisecond later is train. Comparing
+    the text is enough, because year-month-day text sorts in date order.
+    """
     for name, start, end in SPLITS:
         if start <= original_timestamp < end:
             return name
@@ -74,6 +92,8 @@ def prepare_rows(rows: Iterable[list[str]]) -> Iterator[PreparedRow]:
     rows = iter(rows)
     header = next(rows)
     columns = [header.index(name) for name in RBA_COLUMNS]
+    # looks random, but the same seed gives the same IDs in the same order, so
+    # everyone who runs this gets identical files
     new_id = random.Random(EVENT_ID_SEED)
     checked_sources = set()
     previous = ("", -1)
@@ -81,6 +101,8 @@ def prepare_rows(rows: Iterable[list[str]]) -> Iterator[PreparedRow]:
     for row in rows:
         index, original, user, source, successful, attack_ip, takeover = (
             row[column] for column in columns)
+        # each row must come after the one before it: later time, or the same
+        # millisecond with a higher row number
         position = (original, int(index))
         if position <= previous:
             raise ValueError(f"RBA row {index} is out of time order")
@@ -88,7 +110,8 @@ def prepare_rows(rows: Iterable[list[str]]) -> Iterator[PreparedRow]:
 
         split = split_for(original)
         if split is None:
-            return
+            return  # past the 12 weeks. The file is in time order, so we are done
+        # check each address only once, because many repeat thousands of times
         if source not in checked_sources:
             ipaddress.ip_address(source)  # raises ValueError if it isn't one
             checked_sources.add(source)
@@ -106,12 +129,16 @@ def prepare_rows(rows: Iterable[list[str]]) -> Iterator[PreparedRow]:
                 _TRUE_FALSE[takeover],
                 split,
             ),
+            # the way back to the original row, with its milliseconds
             mapping=(event_id, original, index),
         )
 
 
 def check_dataset(path: Path, expected_md5: str) -> None:
-    """Stop if the download is incomplete or is a different version."""
+    """Stop if the download is incomplete or is a different version.
+
+    An md5 is a fingerprint of the whole file. If one byte differs, it changes.
+    """
     with path.open("rb") as file:
         actual = hashlib.file_digest(file, "md5").hexdigest()
     if actual != expected_md5:
@@ -143,6 +170,7 @@ def write_files(rows: Iterable[PreparedRow], events_path: Path,
             part["failed"] += result == "failure"
             part["attack_ip"] += attack_ip == "true"
             part["takeover"] += takeover == "true"
+            # either label is enough, and a row with both still counts once
             part["label_positive"] += "true" in (attack_ip, takeover)
 
     if len(seen_ids) != sum(part["rows"] for part in counts.values()):
@@ -151,7 +179,11 @@ def write_files(rows: Iterable[PreparedRow], events_path: Path,
 
 
 def check_both_labels(counts: dict[str, dict[str, int]]) -> None:
-    """Precision and recall mean nothing if a scored part has only one label."""
+    """Stop if validation or test has only one kind of label.
+
+    Example: with no attacks in the test part, "how many attacks did we catch?"
+    would be 0 out of 0, which says nothing.
+    """
     for name in ("validation", "test"):
         if not 0 < counts[name]["label_positive"] < counts[name]["rows"]:
             raise ValueError(f"The {name} part doesn't have both labels")
@@ -180,10 +212,12 @@ def build_manifest(counts: dict[str, dict[str, int]], md5: str,
 
 
 def prepare(dataset: Path, output: Path, manifest: Path, md5: str = RBA_MD5) -> dict:
+    """The whole job: check the download, convert, count, then save the manifest."""
     check_dataset(dataset, md5)
     output.mkdir(parents=True, exist_ok=True)
     events, mapping = output / "rba-events.csv", output / "rba-mapping.csv"
 
+    # read row by row straight from the zip, so the 9 GB is never all in memory
     with zipfile.ZipFile(dataset).open(RBA_CSV) as file:
         rows = csv.reader(io.TextIOWrapper(file, "utf-8", newline=""))
         counts = write_files(prepare_rows(rows), events, mapping)
