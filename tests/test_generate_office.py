@@ -25,14 +25,20 @@ def when(row):
 
 
 def failed_accounts(rows, end):
-    """Accounts that failed in the ten minutes up to and including this row."""
+    """Accounts that failed in the ten minutes up to and including this row.
+
+    This is R2's question, worked out again without using the rule.
+    """
     return {row["account_id"] for row in rows
             if row["result"] != "success" and row["source"] == end["source"]
             and when(end) - timedelta(minutes=10) < when(row) <= when(end)}
 
 
 def familiar(rows, account, source, before):
-    """D-14: two successes, on two dates, in the 14 days before the window."""
+    """D-14: two successes, on two dates, in the 14 days before the window.
+
+    Signed in Monday and Thursday: familiar. Three times on Monday: not.
+    """
     dates = {when(row).date() for row in rows
              if row["account_id"] == account and row["source"] == source
              and row["account_known"] and row["result"] == "success"

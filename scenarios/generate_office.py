@@ -30,12 +30,25 @@ SEED = 42
 
 
 class Family(NamedTuple):
+    """One kind of incident, and the priority its R2 alert should get."""
+
     name: str
     label: str
     expected_priority: str | None  # None: too few accounts for an R2 alert
     count: int
 
 
+# Low means every account normally signs in from that address. Otherwise Medium.
+#   familiar-typos     staff mistype in the morning          Low, correct
+#   new-starter        the same, but one person is new       Medium
+#   unfamiliar-spray   attacker from an outside address      Medium
+#   familiar-spray     attacker using an office computer     Low, a mistake we expect
+#   mixed              some familiar accounts, some new      Medium
+#   unknown-accounts   attacker also tries names like admin  Medium
+#   below-threshold    one account too few                   no R2 alert at all
+#
+# familiar-spray is the weak spot of our own idea: the address is familiar, so a
+# real attack gets lowered. We test it so the report can say how often.
 FAMILIES = (
     Family("familiar-typos", "benign", "low", 40),
     Family("new-starter", "benign", "medium", 40),
@@ -73,7 +86,11 @@ def _weekday(day: datetime) -> bool:
 
 def build_history(rng: random.Random, day: datetime, office: str,
                   starters: list[str]) -> list[Attempt]:
-    """Three ordinary weeks before the episode, all from the office address."""
+    """Three ordinary weeks before the episode, all from the office address.
+
+    This is what makes staff "familiar": on a normal workday about 9 in 10 of them
+    sign in, some time between 08:00 and 09:30 in Perth.
+    """
     attempts = []
     days = [day - timedelta(days=back) for back in range(HISTORY_DAYS, 0, -1)]
     workdays = [each for each in days if _weekday(each)]
@@ -97,7 +114,11 @@ def build_history(rng: random.Random, day: datetime, office: str,
 
 def build_typos(rng: random.Random, start: datetime, office: str,
                 accounts: list[str]) -> list[Attempt]:
-    """Staff who each mistype once or twice, then get in. Never enough for R3."""
+    """Staff who each mistype once or twice, then get in. Never enough for R3.
+
+    Example: 00:10:05 emp-0003 fail, 00:10:17 emp-0003 success,
+             00:12:40 emp-0008 fail, 00:12:52 emp-0008 fail, 00:13:07 success
+    """
     attempts = []
     delays = sorted(rng.randrange(6 * 60) for _ in accounts)
     for account, delay in zip(accounts, delays):
@@ -111,7 +132,10 @@ def build_typos(rng: random.Random, start: datetime, office: str,
 
 def build_spray(rng: random.Random, start: datetime, source: str,
                 accounts: list[str]) -> list[Attempt]:
-    """One source trying each account once, a few seconds apart."""
+    """One source trying each account once, a few seconds apart.
+
+    Example: 00:10:05 emp-0003 fail, 00:10:21 emp-0008 fail, 00:10:30 admin fail
+    """
     attempts = []
     time = start
     for account in accounts:
@@ -132,6 +156,8 @@ def build_scenario(family: Family, number: int, seed: int, r2_accounts: int) -> 
     while not _weekday(day):
         day += timedelta(days=1)
 
+    # with R2 at 4, an episode has 4, 5 or 6 accounts. "others" are the ones that
+    # are not familiar with the office: new starters or made-up usernames
     size = r2_accounts + rng.randint(0, 2)
     others: list[str] = []
     if family.name == "new-starter":
@@ -144,14 +170,17 @@ def build_scenario(family: Family, number: int, seed: int, r2_accounts: int) -> 
         size = r2_accounts - 1
     accounts = rng.sample(STAFF, size - len(others)) + others
     rng.shuffle(accounts)
-    # the evaluation counts the first R2 decision, so someone unfamiliar has to
-    # be among the accounts that set it off, not join afterwards
+    # The evaluation counts the first R2 decision, so someone unfamiliar has to
+    # be among the accounts that set it off. With R2 at 4 and one new starter:
+    #   staff, staff, staff, staff, NEW   wrong, R2 fires before NEW and says Low
+    #   staff, NEW, staff, staff, staff   right, R2 fires with NEW and says Medium
     while others and not set(others) & set(accounts[:r2_accounts]):
         rng.shuffle(accounts)
 
     start = day + timedelta(seconds=rng.randrange(MORNING_SECONDS))
     starters = [account for account in others if account in STARTERS]
     attempts = build_history(rng, day, office, starters)
+    # benign: real people mistyping. suspicious: an attacker trying a list
     if family.label == "benign":
         attempts += build_typos(rng, start, office, accounts)
     else:
