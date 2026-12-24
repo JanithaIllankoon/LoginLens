@@ -1,19 +1,109 @@
+
 """Employee pages: registration, sign-in, sign-out and home.
 
 To build here: P3 (accounts and sessions), P4 (login events), P6 (rate limiting).
 """
 
-from flask import Blueprint, render_template
+import sqlite3
+import unicodedata
+from datetime import datetime, timezone
 
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError, InvalidHashError
+from flask import Blueprint, render_template
+from flask_login import UserMixin
+
+from common.db import get_db
 from .extensions import login_manager
 
 bp = Blueprint("auth", __name__)
 
+password_hasher = PasswordHasher()
+MIN_PASSWORD_LENGTH = 15
+
+def hash_password(password: str) -> str:
+    """Hash an employee password using Argon2id."""
+    return password_hasher.hash(password)
+
+
+def verify_password(password_hash: str, password: str) -> bool:
+    """Check whether a password matches its stored hash."""
+    try:
+        return password_hasher.verify(password_hash, password)
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+
+def register_employee(account_id: str, password: str) -> bool:
+    """Create an employee account with a securely hashed password."""
+
+    account_id = account_id.strip().lower()
+
+    # Validate account ID length.
+    if not 1 <= len(account_id) <= 64:
+        return False
+
+    # Reject control characters in the account ID.
+    if any(unicodedata.category(char) == "Cc" for char in account_id):
+        return False
+
+    # Enforce the minimum password length.
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return False
+
+    # Hash the password and record the creation time.
+    password_hash = hash_password(password)
+    created_at = datetime.now(timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+
+    db = get_db()
+
+    try:
+        db.execute(
+            """
+            INSERT INTO users (account_id, password_hash, created_at)
+            VALUES (?, ?, ?)
+            """,
+            (account_id, password_hash, created_at),
+        )
+
+        db.commit()
+        return True
+
+    except sqlite3.IntegrityError:
+        db.rollback()
+        return False
+
+
+
+class User(UserMixin):
+    """Represent a registered employee account."""
+
+    def __init__(self, id, account_id):
+        self.id = id
+        self.account_id = account_id
+
 
 @login_manager.user_loader
 def load_user(user_id: str):
-    # P3: load the user from portal.db. until then nobody is ever signed in.
-    return None
+    """Load an employee account from the portal database."""
+
+    try:
+        employee_id = int(user_id)
+    except (ValueError, TypeError):
+        return None
+
+    user = get_db().execute(
+        "SELECT id, account_id FROM users WHERE id = ?",
+        (employee_id,),
+    ).fetchone()
+
+    if user is None:
+        return None
+
+    return User(user["id"], user["account_id"])
 
 
 @bp.get("/")
