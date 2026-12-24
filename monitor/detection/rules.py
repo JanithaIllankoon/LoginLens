@@ -90,4 +90,35 @@ def check_r1(event: LoginEvent, conn: sqlite3.Connection) -> Finding | None:
     )
 
 
-RULES: dict[str, Rule] = {"R1": check_r1}
+def check_r2(event: LoginEvent, conn: sqlite3.Connection) -> Finding | None:
+    """Failures across accounts: one source failing on many accounts."""
+    if event.result not in UNSUCCESSFUL:
+        return None
+    failures = [e for e in events_in_window("source", event, conn)
+                if e.result in UNSUCCESSFUL]
+    accounts = {e.account_id for e in failures}
+    if len(accounts) < config.R2_MIN_ACCOUNTS:
+        return None
+
+    explanation = (
+        f"Failed sign-ins on {len(accounts)} accounts from {event.source} "
+        f"between {_clock(failures[0])} and {_clock(event)}"
+    )
+    unknown = {e.account_id for e in failures if not e.account_known}
+    if len(unknown) == 1:
+        explanation += ", 1 of them an unknown account"
+    elif unknown:
+        explanation += f", {len(unknown)} of them unknown accounts"
+    return Finding(
+        rule_id="R2",
+        key_type="source",
+        key_value=event.source,
+        window_start=window_start(event),
+        window_end=event.timestamp,
+        event_ids=tuple(e.event_id for e in failures),
+        explanation=explanation + ".",
+        base_priority="medium",
+    )
+
+
+RULES: dict[str, Rule] = {"R1": check_r1, "R2": check_r2}

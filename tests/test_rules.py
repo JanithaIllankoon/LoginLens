@@ -158,3 +158,95 @@ def test_r1_across_two_five_minute_buckets(conn):
 
     assert rules.check_r1(events[1], conn) is None
     assert "from 2 sources" in rules.check_r1(events[2], conn).explanation
+
+
+# R2
+
+@pytest.mark.parametrize("threshold", [4, 6])
+def test_r2_triggers_exactly_at_the_threshold(conn, monkeypatch, threshold):
+    monkeypatch.setattr(config, "R2_MIN_ACCOUNTS", threshold)
+    events = [store(conn, f"09:00:{n:02}", account=f"emp-{n:04}")
+              for n in range(threshold)]
+
+    assert rules.check_r2(events[-2], conn) is None  # one below
+    assert rules.check_r2(events[-1], conn).event_ids == ids(*events)
+
+
+def test_r2_finding(conn):
+    store(conn, "09:00:30", account="emp-0009", result="success")
+    events = [
+        store(conn, "09:01:00", account="emp-0001"),
+        store(conn, "09:02:00", account="emp-0002"),
+        store(conn, "09:03:00", account="admin", known=False),
+        store(conn, "09:04:00", account="root", known=False),
+        store(conn, "09:07:00", account="emp-0003"),
+    ]
+
+    finding = rules.check_r2(events[-1], conn)
+
+    assert (finding.rule_id, finding.base_priority) == ("R2", "medium")
+    assert (finding.key_type, finding.key_value) == ("source", "203.0.113.25")
+    assert finding.window_start == "2026-12-08T08:57:00Z"
+    assert finding.window_end == "2026-12-08T09:07:00Z"
+    assert finding.event_ids == ids(*events)
+    assert finding.explanation == (
+        "Failed sign-ins on 5 accounts from 203.0.113.25 between 09:01 and 09:07, "
+        "2 of them unknown accounts.")
+
+
+@pytest.mark.parametrize("unknown, ending", [
+    (0, "between 09:00 and 09:03."),
+    (1, "between 09:00 and 09:03, 1 of them an unknown account."),
+])
+def test_r2_explanation_with_few_unknown_accounts(conn, unknown, ending):
+    for n in range(4):
+        event = store(conn, f"09:0{n}:00", account=f"user-{n}", known=n >= unknown)
+
+    assert rules.check_r2(event, conn).explanation.endswith(ending)
+
+
+def test_r2_counts_accounts_not_attempts(conn):
+    for second in range(6):
+        event = store(conn, f"09:00:0{second}", account=f"emp-000{second % 3}")
+
+    assert rules.check_r2(event, conn) is None
+
+
+def test_r2_keeps_every_attempt_as_evidence(conn):
+    accounts = ["emp-0001", "emp-0001", "emp-0002", "emp-0003", "emp-0004"]
+    events = [store(conn, f"09:00:0{n}", account=account)
+              for n, account in enumerate(accounts)]
+
+    assert rules.check_r2(events[-1], conn).event_ids == ids(*events)
+
+
+def test_r2_ignores_failures_outside_the_window(conn):
+    store(conn, "09:00:00", account="emp-0001")
+    store(conn, "09:01:00", account="emp-0002")
+    store(conn, "09:02:00", account="emp-0003")
+
+    assert rules.check_r2(store(conn, "09:10:00", account="emp-0004"), conn) is None
+
+
+def test_r2_counts_tied_and_rate_limited_attempts(conn):
+    for n in range(3):
+        store(conn, "09:00:00", account=f"emp-000{n}")
+    blocked = store(conn, "09:00:00", account="emp-0003", result="rate_limited")
+
+    assert rules.check_r2(blocked, conn) is not None
+
+
+def test_r2_does_not_add_up_different_sources(conn):
+    for n in range(4):
+        event = store(conn, f"09:00:0{n}", account=f"emp-000{n}",
+                      source=f"203.0.113.{n}")
+
+    assert rules.check_r2(event, conn) is None
+
+
+def test_r2_is_not_checked_on_a_success(conn):
+    for n in range(4):
+        store(conn, f"09:00:0{n}", account=f"emp-000{n}")
+    success = store(conn, "09:00:05", account="emp-0004", result="success")
+
+    assert rules.check_r2(success, conn) is None
