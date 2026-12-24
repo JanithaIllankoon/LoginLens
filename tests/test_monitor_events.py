@@ -378,3 +378,74 @@ def test_valid_ipv6_event(
 
     assert len(rows) == 1
     assert rows[0]["source"] == "2001:db8::1"
+
+def test_rate_limited_event(
+    monitor_client, monitor_app,
+    auth_headers, valid_event
+):
+    valid_event["result"] = "rate_limited"
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 201
+
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == 1
+    assert rows[0]["result"] == "rate_limited"
+
+@pytest.mark.parametrize(
+    "event_id, expected_status",
+    [
+        (
+            "123e4567-e89b-42d3-a456-426614174000",
+            201,
+        ),
+        (
+            "123e4567-e89b-12d3-a456-426614174000",
+            400,
+        ),
+        (
+            "123E4567-E89B-42D3-A456-426614174000",
+            400,
+        ),
+        (
+            "123e4567e89b42d3a456426614174000",
+            400,
+        ),
+    ],
+    ids=[
+        "valid-lowercase-uuid4",
+        "invalid-uuid-version",
+        "uppercase-uuid4",
+        "non-canonical-uuid4",
+    ],
+)
+def test_uuid_validation(
+    monitor_client, monitor_app,
+    auth_headers, valid_event,
+    event_id, expected_status
+):
+    valid_event["event_id"] = event_id
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == expected_status
+
+    rows = stored_events(monitor_app)
+
+    if expected_status == 201:
+        assert len(rows) == 1
+        assert rows[0]["event_id"] == event_id
+    else:
+        assert rows == []
