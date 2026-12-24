@@ -1,5 +1,10 @@
 """Preparing the RBA dataset (M1). Uses made-up rows, not the real 9 GB file."""
 
+import csv
+import hashlib
+import io
+import json
+import zipfile
 from datetime import date
 
 import pytest
@@ -100,3 +105,63 @@ def test_rows_out_of_order_stop_the_run():
 def test_unexpected_values_stop_the_run(change):
     with pytest.raises((ValueError, KeyError)):
         prepare(rba_row(0, "2020-02-03 12:00:00.000", **change))
+
+
+@pytest.fixture
+def dataset(tmp_path):
+    """A tiny zip in the same shape as the real download."""
+    rows = [
+        rba_row(0, "2020-02-03 12:00:00.100", success="True"),
+        rba_row(1, "2020-02-17 12:00:00.100"),
+        rba_row(2, "2020-03-30 12:00:00.100"),
+        rba_row(3, "2020-03-30 12:00:00.200", attack="True"),
+        rba_row(4, "2020-04-13 12:00:00.100"),
+        rba_row(5, "2020-04-13 12:00:00.200", attack="True", takeover="True"),
+        rba_row(6, "2020-04-27 00:00:00.000"),
+    ]
+    text = io.StringIO()
+    csv.writer(text).writerows([HEADER, *rows])
+    path = tmp_path / "rba-dataset.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(prepare_rba.RBA_CSV, text.getvalue())
+    return path
+
+
+def run(dataset, folder):
+    md5 = hashlib.md5(dataset.read_bytes()).hexdigest()
+    return prepare_rba.prepare(dataset, folder, folder / "manifest.json", md5)
+
+
+def test_prepare_writes_events_mapping_and_manifest(dataset, tmp_path):
+    out = tmp_path / "out"
+    result = run(dataset, out)
+
+    events = list(csv.DictReader((out / "rba-events.csv").open(encoding="utf-8")))
+    mapping = list(csv.DictReader((out / "rba-mapping.csv").open(encoding="utf-8")))
+    assert [e["split"] for e in events] == [
+        "history", "train", "validation", "validation", "test", "test"]
+    assert [e["event_id"] for e in events] == [m["event_id"] for m in mapping]
+    assert result["total_rows"] == 6
+    assert result["splits"]["test"] == {
+        "start": "2020-04-13", "end_exclusive": "2020-04-27", "rows": 2, "failed": 2,
+        "attack_ip": 1, "takeover": 1, "label_positive": 1}
+    assert json.loads((out / "manifest.json").read_text(encoding="utf-8")) == result
+
+
+def test_prepare_gives_identical_files_every_run(dataset, tmp_path):
+    assert run(dataset, tmp_path / "a") == run(dataset, tmp_path / "b")
+
+
+def test_wrong_checksum_stops_before_writing(dataset, tmp_path):
+    with pytest.raises(ValueError, match="expected"):
+        prepare_rba.prepare(dataset, tmp_path / "out", tmp_path / "manifest.json")
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("positive", [0, 5])
+def test_scored_parts_need_both_labels(positive):
+    part = {"rows": 5, "label_positive": 2}
+    prepare_rba.check_both_labels({"validation": part, "test": part})
+    with pytest.raises(ValueError, match="test part"):
+        prepare_rba.check_both_labels(
+            {"validation": part, "test": {"rows": 5, "label_positive": positive}})
