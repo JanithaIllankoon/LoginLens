@@ -40,5 +40,9 @@ def write_scenarios(path: Path, rows: Iterable[dict]) -> None:
 
 
 def event_fields(row: dict) -> dict:
-    """Only what the API accepts, so labels can't be sent by mistake."""
+    """Only the six fields the API accepts, so labels can't be sent by mistake.
+
+    A fixture row also has things like label "suspicious". Those are the answers,
+    so the live system must never see them.
+    """
     return {field: row[field] for field in EVENT_FIELDS}
