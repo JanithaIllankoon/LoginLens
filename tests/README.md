@@ -15,7 +15,7 @@ The automated tests currently cover:
 - Application setup, proxy secret validation and trusted client addresses.
 - Session cookie configuration.
 - Database initialisation, schema validation and foreign key enforcement.
-- Detection engine foundation.
+- Detection engine and rules R1 to R3, at and around each threshold and window ([test_rules.py](test_rules.py)).
 - Monitoring API service-token authentication.
 - Six-field JSON event validation.
 - UUID version 4 and canonical lowercase formatting.
@@ -39,4 +39,4 @@ Monitoring API tests are located in [test_monitor_events.py](test_monitor_events
 - A delivery failure is visible, and sign-in still completes within the agreed deadline.
 - Detection integration and failure recovery.
 - Concurrent event submission and end-to-end event delivery.
-- Each rule below, exactly at and just outside its threshold and window, with tied timestamps and an intervening success.
+- Saving triggers and alerts, and upgrading an open R1 alert to R3 (D3).
