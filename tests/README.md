@@ -1,11 +1,48 @@
 # Tests
 
-Run `python -m pytest` from the repository folder. The tests so far cover the app setup: proxy secret, cookie flags, databases and the detection engine shell.
+Run `python -m pytest` from the repository folder.
 
-Still to write, with the feature they belong to:
+On Windows, using the project virtual environment:
 
-- the API rejects a missing or invalid service token
-- a regular employee can't open the admin dashboard
-- a repeated event ID creates one stored record, and the same ID with different contents is rejected
-- a delivery failure is visible, and sign-in still completes within the agreed deadline
-- each rule below, exactly at and just outside its threshold and window, with tied timestamps and an intervening success
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+## Current test coverage
+
+The automated tests currently cover:
+
+- Application setup, proxy secret validation and trusted client addresses.
+- Session cookie configuration.
+- Database initialisation, schema validation and foreign key enforcement.
+- Detection engine foundation.
+- Monitoring API service-token authentication.
+- Six-field JSON event validation.
+- UUID version 4 and canonical lowercase formatting.
+- IPv4 and IPv6 address validation.
+- Known and unknown account events.
+- Rate-limited event storage.
+- Timestamp validation and future-time boundaries.
+- Invalid JSON, duplicate JSON fields and incorrect content types.
+- The 4 KB request body size limit.
+- Event storage and received timestamps.
+- Duplicate event prevention and conflicting event IDs.
+- Database error handling and rejection of invalid or unauthorised events.
+
+Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
+
+## Latest local test result
+
+- Date: 24 December 2026
+- Total tests: 68
+- Passed: 68
+- Failed: 0
+- Execution time: 20.14 seconds
+
+## Still to write
+
+- A regular employee cannot open the admin dashboard.
+- A delivery failure is visible, and sign-in still completes within the agreed deadline.
+- Detection integration and failure recovery.
+- Concurrent event submission and end-to-end event delivery.
+- Each rule below, exactly at and just outside its threshold and window, with tied timestamps and an intervening success.

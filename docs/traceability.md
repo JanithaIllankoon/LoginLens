@@ -3,7 +3,7 @@
 Every requirement from the supervisor's project brief and the first supervision meeting summary, where the design meets it, and the evidence that will prove it. Team-added Must requirements are listed at the end so they have evidence too.
 
 - **IDs.** Trace rows use an `S-` prefix (supervisor) or `G-` prefix (Group 9). Implementation tasks in the Implementation Plan keep their own IDs (P1, A2, M1 …), so trace `S-M1` (the model) and task `M1` (the generator) are never confused. The Requirements Specification's Trace column uses these IDs.
-- **Status.** Designed → Built → Tested. Every row is still **Designed**: nothing has been built.
+- **Status.** Designed → Built → Tested. Each row is updated as implementation and supporting evidence become available. Tested requirements may still require end-to-end integration or deployment demonstrations.
 - **Evidence link.** Filled in with a link to the test, screenshot, file or result once it exists. Empty means no evidence yet.
 - **Owner.** The part of the system the evidence belongs to. Its developer is in [team-roles.md](team-roles.md#development-roles): Portal is the Portal and Accounts backend developer, Monitoring API the API, Security and DevOps backend developer, Detection the Detection Engine developer, Dashboard the Frontend Developer (with Portal and Accounts for sign-in and roles), and Data and ML the ML Engineer. Names are added once the team confirms them.
 
@@ -24,8 +24,8 @@ Every requirement from the supervisor's project brief and the first supervision 
 |---|---|---|---|---|---|---|
 | S-A1 | Send events as JSON over HTTPS | Caddy with local CA, certificate checked against `MONITOR_CA_BUNDLE` | [Deployment demos](deployment.md#demonstrating-encryption) 1 to 4: handshake, verified POST, matching stored ID, encrypted capture | Monitoring API | Designed | |
 | S-A2 | Service token stored in an environment variable | `SERVICE_TOKEN` in `.env` | `.env.example`; `.env` is git-ignored | Monitoring API | Designed | |
-| S-A3 | Validate the token and event fields | API checks, constant-time token comparison | Tests and deployment demos 7 and 8: wrong or missing token gives `401`; a bad field gives `400`; nothing stored | Monitoring API | Designed | |
-| S-A4 | Save each event once per event ID | `events.event_id` primary key, explicit duplicate check | Test: the same event twice gives `201`, then `200`, and one stored row; the same ID with changed contents gives `409` | Monitoring API | Designed | |
+| S-A3 | Validate the token and event fields | API checks, constant-time token comparison | Tests and deployment demos 7 and 8: wrong or missing token gives `401`; a bad field gives `400`; nothing stored | Monitoring API | Tested | [Implementation](../monitor/events.py); [Automated API tests](../tests/test_monitor_events.py). Local tests passed; deployment demos pending. |
+| S-A4 | Save each event once per event ID | `events.event_id` primary key, explicit duplicate check | Test: the same event twice gives `201`, then `200`, and one stored row; the same ID with changed contents gives `409` | Monitoring API | Tested | [Implementation](../monitor/events.py); [Automated API tests](../tests/test_monitor_events.py). Local storage and duplicate tests passed. |
 | S-A5 | Make delivery failures visible | Portal outbox with status and retry count, separate sender, `flask outbox status` (FR33) | Test: monitor stopped → event stays `pending`, sign-in still completes; deployment demo 6 | Portal + Monitoring API | Designed | |
 | S-A6 | A separate SQLite database for each app | `portal.db`, `monitor.db` | Architecture diagram; both files present after `flask init-db` | Monitoring API | Designed | |
 | S-A7 | First event transfer early (Weeks 1–3 milestone) | Implementation task I2 | A real portal attempt, its outbox row and the matching monitor row, with the date it first worked recorded in the [decision log](meetings.md) | Portal + Monitoring API | Designed | |

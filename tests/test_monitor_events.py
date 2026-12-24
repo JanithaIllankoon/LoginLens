@@ -69,7 +69,7 @@ def test_valid_event(
         base_url="https://localhost",
     )
 
-    # Temporary until database stoassert response.status_code == 201rage is implemented.
+    assert response.status_code == 201
 
 @pytest.mark.parametrize(
     "field,value",
@@ -167,18 +167,25 @@ def test_invalid_json(monitor_client, auth_headers):
 
 
 def test_oversized_request(
-    monitor_client, auth_headers
+    monitor_client, monitor_app,
+    auth_headers, valid_event
 ):
+    body = json.dumps(valid_event).encode("utf-8")
+    body = body.ljust(4097, b" ")
+
+    assert len(body) == 4097
+
     response = monitor_client.post(
         "/api/events",
-        data="a" * 4097,
+        data=body,
         content_type="application/json",
         headers=auth_headers,
         base_url="https://localhost",
     )
 
     assert response.status_code == 400
-
+    assert response.get_json()["error"] == "Event exceeds 4 KB"
+    assert stored_events(monitor_app) == []
 
 def test_exact_size_limit(
     monitor_client, auth_headers, valid_event
@@ -449,3 +456,80 @@ def test_uuid_validation(
         assert rows[0]["event_id"] == event_id
     else:
         assert rows == []
+
+def test_unknown_account_event(
+    monitor_client, monitor_app,
+    auth_headers, valid_event
+):
+    valid_event["account_known"] = False
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 201
+
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == 1
+    assert rows[0]["account_known"] == 0
+
+
+@pytest.mark.parametrize(
+    "minutes, expected_status",
+    [
+        (4, 201),
+        (6, 400),
+    ],
+    ids=[
+        "four-minutes-accepted",
+        "six-minutes-rejected",
+    ],
+)
+def test_future_timestamp_boundary(
+    monitor_client, monitor_app,
+    auth_headers, valid_event,
+    minutes, expected_status
+):
+    future_time = (
+        datetime.now(timezone.utc)
+        + timedelta(minutes=minutes)
+    )
+
+    valid_event["timestamp"] = future_time.strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == expected_status
+
+    rows = stored_events(monitor_app)
+
+    if expected_status == 201:
+        assert len(rows) == 1
+    else:
+        assert rows == []
+
+def test_wrong_content_type(
+    monitor_client, monitor_app,
+    auth_headers, valid_event
+):
+    response = monitor_client.post(
+        "/api/events",
+        data=json.dumps(valid_event),
+        content_type="text/plain",
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 400
+    assert stored_events(monitor_app) == []
