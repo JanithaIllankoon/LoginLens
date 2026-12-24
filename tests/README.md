@@ -31,14 +31,6 @@ The automated tests currently cover:
 
 Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
-## Latest local test result
-
-- Date: 24 December 2026
-- Total tests: 68
-- Passed: 68
-- Failed: 0
-- Execution time: 20.14 seconds
-
 ## Still to write
 
 - A regular employee cannot open the admin dashboard.
