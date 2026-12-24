@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from monitor.detection import LoginEvent, config, rules
+from monitor.detection import LoginEvent, config, rules, run
 
 SCHEMA = Path(__file__).parent.parent / "monitor" / "schema.sql"
 
@@ -250,3 +250,118 @@ def test_r2_is_not_checked_on_a_success(conn):
     success = store(conn, "09:00:05", account="emp-0004", result="success")
 
     assert rules.check_r2(success, conn) is None
+
+
+# R3
+
+def test_r3_triggers_exactly_at_three_failures(conn):
+    store(conn, "09:00:00", account="emp-0001")
+    store(conn, "09:00:01", account="emp-0001")
+    two = store(conn, "09:00:02", account="emp-0001", result="success")
+    events = [store(conn, f"09:00:0{second}") for second in range(3)]
+    events.append(store(conn, "09:00:03", result="success"))
+
+    assert rules.check_r3(two, conn) is None
+    assert rules.check_r3(events[-1], conn).event_ids == ids(*events)
+
+
+def test_r3_finding(conn):
+    for minute in range(4):
+        store(conn, f"03:1{minute}:00")
+    success = store(conn, "03:17:00", result="success", source="198.51.100.7")
+
+    finding = rules.check_r3(success, conn)
+
+    assert (finding.rule_id, finding.base_priority) == ("R3", "high")
+    assert (finding.key_type, finding.key_value) == ("account", "emp-0042")
+    assert finding.window_start == "2026-12-08T03:07:00Z"
+    assert finding.window_end == "2026-12-08T03:17:00Z"
+    assert finding.explanation == (
+        "4 failed sign-ins for emp-0042, then a successful sign-in at 03:17 "
+        "from 198.51.100.7.")
+
+
+def test_r3_starts_again_after_a_success(conn):
+    store(conn, "09:00:00")
+    store(conn, "09:01:00")
+    store(conn, "09:02:00", result="success")
+    store(conn, "09:03:00")
+    store(conn, "09:04:00")
+
+    assert rules.check_r3(store(conn, "09:05:00", result="success"), conn) is None
+
+
+def test_r3_uses_only_failures_since_the_last_success(conn):
+    store(conn, "09:00:00")
+    store(conn, "09:01:00", result="success")
+    events = [store(conn, f"09:0{minute}:00") for minute in (2, 3, 4)]
+    events.append(store(conn, "09:05:00", result="success"))
+
+    assert rules.check_r3(events[-1], conn).event_ids == ids(*events)
+
+
+def test_r3_ignores_failures_outside_the_window(conn):
+    for minute in range(3):
+        store(conn, f"09:0{minute}:00")
+
+    assert rules.check_r3(store(conn, "09:10:00", result="success"), conn) is None
+
+
+def test_r3_uses_arrival_order_for_ties(conn):
+    events = [store(conn, "09:00:00") for _ in range(3)]
+    success = store(conn, "09:00:00", result="success")
+    store(conn, "09:00:00")  # arrived after the success
+
+    assert rules.check_r3(success, conn).event_ids == ids(*events, success)
+
+
+def test_r3_counts_rate_limited_attempts(conn):
+    for second in range(3):
+        store(conn, f"09:00:0{second}", result="rate_limited")
+
+    assert rules.check_r3(store(conn, "09:00:03", result="success"), conn)
+
+
+def test_r3_ignores_other_accounts(conn):
+    for second in range(3):
+        store(conn, f"09:00:0{second}", account="emp-0001")
+
+    assert rules.check_r3(store(conn, "09:00:03", result="success"), conn) is None
+
+
+# all rules together, through the engine
+
+def triggered(conn, results):
+    """Which rules each event sets off, in order."""
+    fired = []
+    for second, result in enumerate(results):
+        event = store(conn, f"09:00:{second:02}", result=result)
+        fired.append([finding.rule_id for finding in run(event, conn)])
+    return fired
+
+
+def test_three_failures_then_a_success_is_r3_only(conn):
+    assert triggered(conn, ["failure"] * 3 + ["success"]) == [[], [], [], ["R3"]]
+
+
+@pytest.mark.parametrize("r1", [5, 8, 10])
+def test_r1_failures_then_a_success_is_r1_then_r3(conn, monkeypatch, r1):
+    monkeypatch.setattr(config, "R1_MIN_FAILURES", r1)
+
+    fired = triggered(conn, ["failure"] * r1 + ["success"])
+
+    assert fired == [[]] * (r1 - 1) + [["R1"], ["R3"]]
+
+
+def test_one_failure_can_set_off_r1_and_r2(conn):
+    for _ in range(4):
+        store(conn, "09:00:00")
+    for n in range(3):
+        store(conn, "09:00:01", account=f"emp-000{n}")
+    event = store(conn, "09:00:02")
+
+    assert [finding.rule_id for finding in run(event, conn)] == ["R1", "R2"]
+
+
+def test_two_mistakes_then_a_success_is_normal(conn):
+    assert triggered(conn, ["failure", "failure", "success"]) == [[], [], []]

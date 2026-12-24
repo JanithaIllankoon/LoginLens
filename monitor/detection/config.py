@@ -5,7 +5,7 @@ using the validation data, and then the values are frozen (D-20).
 """
 
 # add a rule's ID here in the pull request that adds the rule
-ENABLED_RULES: tuple[str, ...] = ("R1", "R2")
+ENABLED_RULES: tuple[str, ...] = ("R1", "R2", "R3")
 
 WINDOW_MINUTES = 10
 
