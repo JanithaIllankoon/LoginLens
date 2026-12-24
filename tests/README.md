@@ -28,6 +28,8 @@ The automated tests currently cover:
 - Event storage and received timestamps.
 - Duplicate event prevention and conflicting event IDs.
 - Database error handling and rejection of invalid or unauthorised events.
+- RBA preparation: field mapping, date split, checksum and repeatable output.
+- Fixtures and generated office scenarios: valid events that set off the expected rules.
 
 Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
