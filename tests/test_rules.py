@@ -1,4 +1,8 @@
-"""Rules R1 to R3, at and around each threshold and window (D7)."""
+"""Rules R1 to R3, at and around each threshold and window (D7).
+
+Each test stores a few logins, then asks one rule about the last one. Example:
+store 5 failures, check that R1 is quiet on the 4th and fires on the 5th.
+"""
 
 import sqlite3
 from pathlib import Path
@@ -21,7 +25,10 @@ def conn():
 
 def store(conn, time, result="failure", account="emp-0042",
           source="203.0.113.25", known=True):
-    """Save one event, as the API does before detection runs."""
+    """Save one login, as the API does before detection runs.
+
+    store(conn, "09:00:00") is a failed login for emp-0042 at 09:00:00.
+    """
     event = LoginEvent(
         event_id=str(uuid4()),
         account_id=account,
@@ -79,7 +86,7 @@ def ids(*events):
     return tuple(event.event_id for event in events)
 
 
-# R1: every value validation may choose (D-20)
+# R1. Tested at 5, 8 and 10, because D8 may choose any of them (D-20)
 
 @pytest.mark.parametrize("threshold", [5, 8, 10])
 def test_r1_triggers_exactly_at_the_threshold(conn, monkeypatch, threshold):
@@ -160,7 +167,7 @@ def test_r1_across_two_five_minute_buckets(conn):
     assert "from 2 sources" in rules.check_r1(events[2], conn).explanation
 
 
-# R2
+# R2. Tested at 4 and 6 for the same reason
 
 @pytest.mark.parametrize("threshold", [4, 6])
 def test_r2_triggers_exactly_at_the_threshold(conn, monkeypatch, threshold):
@@ -252,7 +259,7 @@ def test_r2_is_not_checked_on_a_success(conn):
     assert rules.check_r2(success, conn) is None
 
 
-# R3
+# R3. Its limit is always 3
 
 def test_r3_triggers_exactly_at_three_failures(conn):
     store(conn, "09:00:00", account="emp-0001")
@@ -332,7 +339,10 @@ def test_r3_ignores_other_accounts(conn):
 # all rules together, through the engine
 
 def triggered(conn, results):
-    """Which rules each event sets off, in order."""
+    """Which rules each login sets off, one second apart.
+
+    ["failure", "failure", "failure", "success"] gives [[], [], [], ["R3"]].
+    """
     fired = []
     for second, result in enumerate(results):
         event = store(conn, f"09:00:{second:02}", result=result)
