@@ -121,4 +121,32 @@ def check_r2(event: LoginEvent, conn: sqlite3.Connection) -> Finding | None:
     )
 
 
-RULES: dict[str, Rule] = {"R1": check_r1, "R2": check_r2}
+def check_r3(event: LoginEvent, conn: sqlite3.Connection) -> Finding | None:
+    """Repeated failures, then a success on the same account."""
+    if event.result != "success":
+        return None
+    failures: list[LoginEvent] = []
+    for earlier in events_in_window("account_id", event, conn)[:-1]:
+        if earlier.result in UNSUCCESSFUL:
+            failures.append(earlier)
+        else:
+            failures.clear()  # a success in between starts the count again
+    if len(failures) < config.R3_MIN_FAILURES:
+        return None
+
+    return Finding(
+        rule_id="R3",
+        key_type="account",
+        key_value=event.account_id,
+        window_start=window_start(event),
+        window_end=event.timestamp,
+        event_ids=tuple(e.event_id for e in [*failures, event]),
+        explanation=(
+            f"{len(failures)} failed sign-ins for {event.account_id}, then a "
+            f"successful sign-in at {_clock(event)} from {event.source}."
+        ),
+        base_priority="high",
+    )
+
+
+RULES: dict[str, Rule] = {"R1": check_r1, "R2": check_r2, "R3": check_r3}
