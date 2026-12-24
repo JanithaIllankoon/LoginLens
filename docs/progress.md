@@ -31,7 +31,7 @@
 |---|---|---|---|---|
 | ⬜ | Employee portal: registration, sign-in, sessions, rate limiting, event delivery | 21 Dec | 4 Jan | Eran, Dulmi, Janitha, Sasmitha |
 | 🔄 | Monitoring API: token, validation, event storage and duplicate prevention implemented and locally tested (A2); detection integration and recovery pending (A3, A5) | 21 Dec | 5 Jan | Dulmi, Eran, Dulanjen |
-| ⬜ | Rule engine with R1, R2 and R3 | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
+| 🔄 | Rule engine with R1, R2 and R3: rules built and tested (D2, D7), running them on live events waits for A3 | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Alerts with reasons, evidence, priority and R1 to R3 upgrade | 29 Dec | 5 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Context-aware R2 priority | 3 Jan | 10 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Dashboard sign-in, roles and layout | 23 Dec | 29 Dec | Janitha, Sasmitha, Eran, Dulmi |
