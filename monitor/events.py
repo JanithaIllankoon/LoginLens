@@ -1,4 +1,6 @@
-"""Monitoring API for receiving employee login events."""
+"""The event API. The contract is docs/event-format.md.
+
+To build here: A3 (store the event, then run detection)."""
 
 import hmac
 import ipaddress
@@ -15,7 +17,6 @@ from flask import Blueprint, current_app, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from common.db import get_db
-from .extensions import csrf
 
 
 bp = Blueprint("events", __name__, url_prefix="/api")
@@ -228,7 +229,6 @@ def store_event(event):
         ), 500
 
 @bp.post("/events")
-@csrf.exempt
 def receive_event():
     """Authenticate and validate incoming login events."""
 
@@ -269,5 +269,4 @@ def receive_event():
     if validation_error:
         return jsonify(error=validation_error), 400
 
-    # Database storage will be implemented next.
     return store_event(event)
