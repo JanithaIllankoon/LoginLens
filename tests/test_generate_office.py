@@ -13,7 +13,7 @@ import pytest
 from monitor.detection import LoginEvent, config, run
 from monitor.events import validate_event
 from scenarios import generate_office as office
-from scenarios.scenario_files import event_fields
+from scenarios.scenario_files import event_fields, read_scenarios
 
 SCHEMA = Path(__file__).parent.parent / "monitor" / "schema.sql"
 CASES = [(family, number, r2) for family in office.FAMILIES
@@ -102,6 +102,16 @@ def test_the_same_seed_gives_the_same_scenario():
             == office.build_scenario(family, 1, 42, 4))
     assert (office.build_scenario(family, 1, 42, 4)
             != office.build_scenario(family, 1, 43, 4))
+
+
+def test_generate_writes_the_scenarios_and_their_manifest(tmp_path, scenarios):
+    manifest = office.generate(tmp_path / "a", 42, 4)
+
+    saved = read_scenarios(tmp_path / "a" / "office-scenarios.csv")
+    assert [each["scenario_id"] for each in manifest["scenarios"]] == list(saved)
+    assert len(saved) == 280
+    assert list(saved.values())[0] == scenarios[office.FAMILIES[0], 1, 4]
+    assert office.generate(tmp_path / "b", 42, 4) == manifest  # same hash
 
 
 @pytest.mark.skipif(not {"R1", "R2", "R3"} <= set(config.ENABLED_RULES),

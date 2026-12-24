@@ -3,12 +3,30 @@
 RBA has no shared office, so these are made up: fictional staff who all sign in
 from one address. The families are defined in the Evaluation Plan, section 2.3.
 Every scenario stands alone, so each one is replayed into its own empty database.
+Run it from the repository folder:
+
+    python -m scenarios.generate_office
+
+It writes the scenarios and their manifest to ../LoginLens-data/office/. Anything
+generated before the rule thresholds are frozen (D8) is only for trying things
+out. The final set is generated after the freeze (D-20).
 """
 
+import argparse
+import hashlib
+import json
 import random
 import uuid
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import NamedTuple
+
+from monitor.detection import config
+
+from .scenario_files import write_scenarios
+
+OUTPUT = Path(__file__).parent.parent.parent / "LoginLens-data" / "office"
+SEED = 42
 
 
 class Family(NamedTuple):
@@ -158,3 +176,50 @@ def build_scenario(family: Family, number: int, seed: int, r2_accounts: int) -> 
         }
         for attempt in attempts
     ]
+
+
+def generate(output: Path, seed: int, r2_accounts: int) -> dict:
+    """Write every scenario and a manifest saying what each one should show."""
+    output.mkdir(parents=True, exist_ok=True)
+    rows, listed = [], []
+    for family in FAMILIES:
+        for number in range(1, family.count + 1):
+            scenario = build_scenario(family, number, seed, r2_accounts)
+            rows += scenario
+            listed.append({
+                "scenario_id": scenario[0]["scenario_id"],
+                "family": family.name,
+                "label": family.label,
+                "expected_priority": family.expected_priority,
+            })
+
+    path = output / "office-scenarios.csv"
+    write_scenarios(path, rows)
+    manifest = {
+        "seed": seed,
+        "r2_accounts": r2_accounts,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "scenarios": listed,
+    }
+    (output / "office-manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate the office scenarios.")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--r2-accounts", type=int, default=config.R2_MIN_ACCOUNTS,
+                        help="the R2 threshold the episodes must reach")
+    options = parser.parse_args()
+    if options.r2_accounts not in (4, 6):
+        parser.error("R2 can only be 4 or 6 (D-20)")
+
+    manifest = generate(options.output, options.seed, options.r2_accounts)
+    print(f"{len(manifest['scenarios'])} scenarios for R2 at {options.r2_accounts} "
+          f"accounts, saved in {options.output}")
+
+
+if __name__ == "__main__":
+    main()
