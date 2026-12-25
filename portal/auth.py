@@ -17,8 +17,9 @@ from flask import (
     flash,
     redirect,
     url_for,
+    session,
 )
-from flask_login import UserMixin
+from flask_login import UserMixin, login_user
 
 from common.db import get_db
 from .extensions import login_manager
@@ -27,6 +28,7 @@ bp = Blueprint("auth", __name__)
 
 password_hasher = PasswordHasher()
 MIN_PASSWORD_LENGTH = 15
+DUMMY_PASSWORD_HASH = password_hasher.hash("unused-dummy-password")
 
 def hash_password(password: str) -> str:
     """Hash an employee password using Argon2id."""
@@ -92,6 +94,31 @@ class User(UserMixin):
         self.id = id
         self.account_id = account_id
 
+def authenticate_employee(account_id: str, password: str):
+    """Authenticate an employee using their account ID and password."""
+
+    account_id = account_id.strip().lower()
+
+    employee = get_db().execute(
+        """
+        SELECT id, account_id, password_hash
+        FROM users
+        WHERE account_id = ?
+        """,
+        (account_id,),
+    ).fetchone()
+
+    # Reduce timing differences for unknown accounts.
+    if employee is None:
+        verify_password(DUMMY_PASSWORD_HASH, password)
+        return None
+
+    # Reject incorrect passwords.
+    if not verify_password(employee["password_hash"], password):
+        return None
+
+    # Return the authenticated employee.
+    return User(employee["id"], employee["account_id"])
 
 @login_manager.user_loader
 def load_user(user_id: str):
@@ -140,3 +167,24 @@ def register():
         "portal/register.html",
         min_password_length=MIN_PASSWORD_LENGTH,
     )
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    """Display and process the employee sign-in form."""
+
+    if request.method == "POST":
+        account_id = request.form.get("account_id", "")
+        password = request.form.get("password", "")
+
+        employee = authenticate_employee(account_id, password)
+
+        if employee is not None:
+            session.clear()
+            login_user(employee, remember=False)
+
+            flash("Signed in successfully.", "success")
+            return redirect(url_for("auth.home"))
+
+        flash("Invalid account ID or password.", "danger")
+
+    return render_template("portal/login.html")

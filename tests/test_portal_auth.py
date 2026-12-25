@@ -265,3 +265,160 @@ def test_web_registration(portal_client, portal_app):
             user["password_hash"],
             "TestPassword123!",
         )
+
+
+def test_authenticate_valid_employee(portal_app):
+    from portal.auth import register_employee, authenticate_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee10", "TestPassword123!")
+
+        user = authenticate_employee("employee10", "TestPassword123!")
+
+        assert user is not None
+        assert user.account_id == "employee10"
+
+
+def test_authenticate_wrong_password(portal_app):
+    from portal.auth import register_employee, authenticate_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee11", "TestPassword123!")
+
+        assert authenticate_employee("employee11", "WrongPassword") is None
+
+
+def test_authenticate_unknown_employee(portal_app):
+    from portal.auth import authenticate_employee
+
+    with portal_app.app_context():
+        assert authenticate_employee("unknown_employee", "TestPassword123!") is None
+
+
+def test_authenticate_case_insensitive_account(portal_app):
+    from portal.auth import register_employee, authenticate_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee12", "TestPassword123!")
+
+        user = authenticate_employee("EMPLOYEE12", "TestPassword123!")
+
+        assert user is not None
+        assert user.account_id == "employee12"
+
+
+def test_authenticate_empty_password(portal_app):
+    from portal.auth import register_employee, authenticate_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee13", "TestPassword123!")
+
+        assert authenticate_employee("employee13", "") is None
+
+
+def test_authenticate_account_with_spaces(portal_app):
+    from portal.auth import register_employee, authenticate_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee14", "TestPassword123!")
+
+        user = authenticate_employee("  employee14  ", "TestPassword123!")
+
+        assert user is not None
+        assert user.account_id == "employee14"
+
+def submit_employee_login(client, account_id, password):
+    """Submit the sign-in form with a valid CSRF token."""
+    import re
+
+    page = client.get(
+        "/login",
+        base_url="https://localhost",
+    )
+
+    assert page.status_code == 200
+
+    token = re.search(
+        r'name="csrf_token"\s+value="([^"]+)"',
+        page.get_data(as_text=True),
+    )
+
+    assert token is not None
+
+    return client.post(
+        "/login",
+        data={
+            "account_id": account_id,
+            "password": password,
+            "csrf_token": token.group(1),
+        },
+        base_url="https://localhost",
+        headers={"Referer": "https://localhost/login"},
+        follow_redirects=False,
+    )
+
+
+def test_web_login_success(portal_client, portal_app):
+    from portal.auth import register_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee20", "TestPassword123!")
+
+    response = submit_employee_login(
+        portal_client, "employee20", "TestPassword123!"
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
+
+    with portal_client.session_transaction(
+        base_url="https://localhost"
+    ) as session:
+        assert "_user_id" in session
+
+
+def test_web_login_wrong_password(portal_client, portal_app):
+    from portal.auth import register_employee
+
+    with portal_app.app_context():
+        assert register_employee("employee21", "TestPassword123!")
+
+    response = submit_employee_login(
+        portal_client, "employee21", "WrongPassword"
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid account ID or password." in response.data
+
+    with portal_client.session_transaction(
+        base_url="https://localhost"
+    ) as session:
+        assert "_user_id" not in session
+
+
+def test_web_login_unknown_account(portal_client):
+    response = submit_employee_login(
+        portal_client, "unknown_employee", "TestPassword123!"
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid account ID or password." in response.data
+
+    with portal_client.session_transaction(
+        base_url="https://localhost"
+    ) as session:
+        assert "_user_id" not in session
+
+
+def test_web_login_without_csrf(portal_client):
+    response = portal_client.post(
+        "/login",
+        data={
+            "account_id": "employee20",
+            "password": "TestPassword123!",
+        },
+        base_url="https://localhost",
+        headers={"Referer": "https://localhost/login"},
+    )
+
+    assert response.status_code == 400

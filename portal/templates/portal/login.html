@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LoginLens - Employee Sign-in</title>
+</head>
+<body>
+
+    <h1>LoginLens</h1>
+    <h2>Employee Sign-in</h2>
+
+    {% for category, message in get_flashed_messages(
+        with_categories=true
+    ) %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST"
+          action="{{ url_for('auth.login') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="account_id">Account ID</label>
+
+        <input type="text"
+               id="account_id"
+               name="account_id"
+               maxlength="64"
+               autocomplete="username"
+               required>
+
+        <br><br>
+
+        <label for="password">Password</label>
+
+        <input type="password"
+               id="password"
+               name="password"
+               autocomplete="current-password"
+               required>
+
+        <br><br>
+
+        <button type="submit">Sign in</button>
+
+    </form>
+
+    <p>
+        <a href="{{ url_for('auth.register') }}">
+            Register an account
+        </a>
+    </p>
+
+    <p>
+        <a href="{{ url_for('auth.home') }}">
+            Return to homepage
+        </a>
+    </p>
+
+</body>
+</html>
