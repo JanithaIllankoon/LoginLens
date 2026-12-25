@@ -10,7 +10,14 @@ from datetime import datetime, timezone
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError, InvalidHashError
-from flask import Blueprint, render_template
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    flash,
+    redirect,
+    url_for,
+)
 from flask_login import UserMixin
 
 from common.db import get_db
@@ -109,3 +116,27 @@ def load_user(user_id: str):
 @bp.get("/")
 def home():
     return render_template("portal/home.html")
+    
+@bp.route("/register", methods=["GET", "POST"])
+def register():
+    """Display and process the employee registration form."""
+
+    if request.method == "POST":
+        account_id = request.form.get("account_id", "")
+        password = request.form.get("password", "")
+
+        if register_employee(account_id, password):
+            flash("Account created successfully.", "success")
+            return redirect(url_for("auth.register"))
+
+        flash(
+            "Registration failed. Check your account ID "
+            "and ensure your password contains at least "
+            f"{MIN_PASSWORD_LENGTH} characters.",
+            "danger",
+        )
+
+    return render_template(
+        "portal/register.html",
+        min_password_length=MIN_PASSWORD_LENGTH,
+    )

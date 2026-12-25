@@ -191,3 +191,77 @@ def test_registration_timestamp_format(portal_app):
         assert timestamp.endswith("Z")
 
         datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_registration_page(portal_client):
+    response = portal_client.get(
+        "/register",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 200
+    assert b"Employee Registration" in response.data
+    assert b"csrf_token" in response.data
+
+
+def test_registration_requires_csrf(portal_client, portal_app):
+    response = portal_client.post(
+        "/register",
+        data={
+            "account_id": "employee02",
+            "password": "TestPassword123!",
+        },
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 400
+
+    with portal_app.app_context():
+        count = get_db().execute(
+            "SELECT COUNT(*) FROM users"
+        ).fetchone()[0]
+
+        assert count == 0
+
+
+def test_web_registration(portal_client, portal_app):
+    import re
+
+    page = portal_client.get(
+        "/register",
+        base_url="https://localhost",
+    )
+
+    token = re.search(
+        r'name="csrf_token"\s+value="([^"]+)"',
+        page.get_data(as_text=True),
+    )
+
+    assert token is not None
+
+    response = portal_client.post(
+        "/register",
+        data={
+            "account_id": "employee02",
+            "password": "TestPassword123!",
+            "csrf_token": token.group(1),
+        },
+        base_url="https://localhost",
+        headers={"Referer": "https://localhost/register"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Account created successfully" in response.data
+
+    with portal_app.app_context():
+        user = get_db().execute(
+            "SELECT * FROM users WHERE account_id = ?",
+            ("employee02",),
+        ).fetchone()
+
+        assert user is not None
+        assert verify_password(
+            user["password_hash"],
+            "TestPassword123!",
+        )
