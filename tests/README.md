@@ -12,6 +12,7 @@ On Windows, using the project virtual environment:
 
 The automated tests currently cover:
 
+- Real R1 detection through the monitoring API, including threshold behaviour, exact supporting event IDs, Medium priority and successful detection status updates.
 - Application setup, proxy secret validation and trusted client addresses.
 - Session cookie configuration.
 - Database initialisation, schema validation and foreign key enforcement.
@@ -28,6 +29,14 @@ The automated tests currently cover:
 - Event storage and received timestamps.
 - Duplicate event prevention and conflicting event IDs.
 - Database error handling and rejection of invalid or unauthorised events.
+- Detection processing starts only after the original event has been committed.
+- Correct conversion of validated events into detection engine input.
+- Successful detection transactions and status updates to `done`.
+- Rollback of simulated partial detection writes when detection fails.
+- Preservation of the original event and status update to `error` after detection failure.
+- Detection failure logging and HTTP `201` responses for successfully stored events.
+- Prevention of repeated detection for duplicate and conflicting events.
+- Prevention of detection processing for invalid and unauthorised events.
 - RBA preparation: field mapping, date split, checksum and repeatable output.
 - Fixtures and generated office scenarios: valid events that set off the expected rules.
 
@@ -37,6 +46,6 @@ Monitoring API tests are located in [test_monitor_events.py](test_monitor_events
 
 - A regular employee cannot open the admin dashboard.
 - A delivery failure is visible, and sign-in still completes within the agreed deadline.
-- Detection integration and failure recovery.
+- Detection failure recovery, including rerunning pending and failed events without duplicating alerts or evidence.
 - Concurrent event submission and end-to-end event delivery.
 - Saving triggers and alerts, and upgrading an open R1 alert to R3 (D3).

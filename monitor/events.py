@@ -1,6 +1,5 @@
 """The event API. The contract is docs/event-format.md.
-
-To build here: A3 (store the event, then run detection)."""
+Stores validated events before running detection."""
 
 import hmac
 import ipaddress
@@ -17,6 +16,7 @@ from flask import Blueprint, current_app, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from common.db import get_db
+from .detection import LoginEvent, run
 
 
 bp = Blueprint("events", __name__, url_prefix="/api")
@@ -147,6 +147,50 @@ def validate_event(event):
 
     return None
 
+def process_detection(event, conn):
+    """Run detection for an already committed event."""
+
+    event_id = event["event_id"]
+
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+
+            run(LoginEvent(**event), conn)
+
+            conn.execute(
+                """
+                UPDATE events
+                SET detection_status = ?
+                WHERE event_id = ?
+                """,
+                ("done", event_id)
+            )
+
+    except Exception:
+        current_app.logger.exception(
+            "Detection failed for event %s",
+            event_id
+        )
+
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    UPDATE events
+                    SET detection_status = ?
+                    WHERE event_id = ?
+                    """,
+                    ("error", event_id)
+                )
+
+        except sqlite3.Error:
+            current_app.logger.exception(
+                "Unable to update detection status for event %s",
+                event_id
+            )
+
+
 def store_event(event):
     """Store a new event or identify a duplicate."""
 
@@ -212,6 +256,8 @@ def store_event(event):
                     "pending"
                 )
             )
+
+        process_detection(event, conn)
 
         return jsonify(
             status="stored",

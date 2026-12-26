@@ -1,6 +1,6 @@
 # Monitoring app
 
-The monitoring application runs, and the event API (A2) has been implemented and locally tested. Rules R1 to R3 are also written and tested, but they do not run on live events until A3. Saving alerts and the administrator dashboard are still under development.
+The monitoring application runs, and the event API (A2) has been implemented, tested and merged. Rules R1 to R3 have been implemented, tested and merged into main. Detection integration (A3) has been implemented and locally tested. Detection recovery (A5), alert persistence (D3), context-aware priority (D4) and administrator dashboard functionality are still under development.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md#where-each-task-goes) shows where each task goes.
 
@@ -17,20 +17,34 @@ The Flask application uses its own SQLite database.
 - Validates the six event fields according to [event-format.md](../docs/event-format.md).
 - Enforces canonical lowercase UUID version 4 formatting.
 - Rejects requests exceeding 4 KB with HTTP `400`.
-- Stores valid events with a received timestamp and pending detection status.
+- Stores valid events with a received timestamp and initial detection status of `pending`.
 - Prevents duplicate event storage.
 - Rejects conflicting event IDs.
 - Handles database errors without exposing internal error details.
 
-Automated API tests are available in [test_monitor_events.py](../tests/test_monitor_events.py).
+### Detection integration (A3)
+
+- Commits each newly received event before running detection.
+- Converts the validated event into a `LoginEvent` object and calls the existing detection engine.
+- Runs detection within a separate database transaction.
+- Commits successful detection writes together with updating the event status to `done`.
+- Rolls back partial detection writes if detection fails.
+- Preserves the original stored event, marks failed detection as `error` and logs the event ID.
+- Returns HTTP `201` when the event has been stored, even if detection fails.
+- Prevents duplicate, conflicting, invalid and unauthorised requests from triggering additional detection processing.
+
+Automated API and detection integration tests are available in [test_monitor_events.py](../tests/test_monitor_events.py).
 
 ### Detection rules (D2)
 
-- R1 to R3 in [rules.py](detection/rules.py), with their settings in [config.py](detection/config.py). R4, R5 and context flags are future work, not part of the prototype.
+- Rules R1 to R3 are implemented and tested in [rules.py](detection/rules.py), with their settings in [config.py](detection/config.py).
+- The monitoring API calls the detection engine for newly stored events through A3.
+- Rule findings are not yet persisted as alerts; this will be implemented in D3.
+- R4, R5 and context flags are future work, not part of the prototype.
 
 ## Remaining functionality
 
-- **Detection integration (A3):** Run detection after storing an event.
+- **API reliability and integration testing (A4):** Remaining concurrent submission and end-to-end delivery tests.
 - **Detection failure recovery (A5):** Recover and rerun pending or failed detection.
 - **Alerts (D3):** Save each trigger and alert with its supporting events, and upgrade an open R1 alert to R3.
 - **Context-aware priority:** Lowers the priority of familiar shared-network R2 activity without hiding it.
