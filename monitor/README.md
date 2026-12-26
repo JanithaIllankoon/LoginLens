@@ -1,6 +1,6 @@
 # Monitoring app
 
-The monitoring application runs, and the event API (A2) has been implemented, tested and merged. Detection integration (A3) has been implemented and locally tested. Detection recovery, detection rules and administrator dashboard functionality are still under development.
+The monitoring application runs, and the event API (A2) has been implemented, tested and merged. Rules R1 to R3 have been implemented, tested and merged into main. Detection integration (A3) has been implemented and locally tested. Detection recovery (A5), alert persistence (D3), context-aware priority (D4) and administrator dashboard functionality are still under development.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md#where-each-task-goes) shows where each task goes.
 
@@ -35,11 +35,18 @@ The Flask application uses its own SQLite database.
 
 Automated API and detection integration tests are available in [test_monitor_events.py](../tests/test_monitor_events.py).
 
+### Detection rules (D2)
+
+- Rules R1 to R3 are implemented and tested in [rules.py](detection/rules.py), with their settings in [config.py](detection/config.py).
+- The monitoring API calls the detection engine for newly stored events through A3.
+- Rule findings are not yet persisted as alerts; this will be implemented in D3.
+- R4, R5 and context flags are future work, not part of the prototype.
+
 ## Remaining functionality
 
 - **API reliability and integration testing (A4):** Remaining concurrent submission and end-to-end delivery tests.
 - **Detection failure recovery (A5):** Recover and rerun pending or failed detection.
-- **Detection rules:** The three required rules (R1–R3) with defined time windows and thresholds, each alert linked to its supporting events. R4, R5 and context flags are future work, not part of the prototype.
+- **Alerts (D3):** Save each trigger and alert with its supporting events, and upgrade an open R1 alert to R3.
 - **Context-aware priority:** Lowers the priority of familiar shared-network R2 activity without hiding it.
 - **Admin dashboard:** Alert queue, evidence timeline and review decisions.
 

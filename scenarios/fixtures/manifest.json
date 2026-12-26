@@ -1,0 +1,22 @@
+{
+  "about": "Handmade cases for tests and the demo. Never scored. expected_rules is at the default thresholds.",
+  "scenarios": {
+    "demo-ordinary": {"shows": "Two mistakes, then a success: a normal typo.", "expected_rules": []},
+    "demo-r3": {"shows": "Three failures, then a success.", "expected_rules": ["R3"]},
+    "r1-four-failures": {"shows": "One failure below R1.", "expected_rules": []},
+    "r1-five-failures": {"shows": "Exactly at R1.", "expected_rules": ["R1"]},
+    "r1-outside-window": {"shows": "Five failures, but the first is exactly ten minutes before the last.", "expected_rules": []},
+    "r1-same-second": {"shows": "Five failures in the same second.", "expected_rules": ["R1"]},
+    "r1-rate-limited": {"shows": "Four failures, then an attempt the rate limiter blocked.", "expected_rules": ["R1"]},
+    "r1-two-buckets": {"shows": "The worked check in the Evaluation Plan: two sources and two five-minute buckets.", "expected_rules": ["R1"]},
+    "r1-then-r3": {"shows": "Five failures, then a success: R1 first, then R3.", "expected_rules": ["R1", "R3"]},
+    "r2-three-accounts": {"shows": "One account below R2.", "expected_rules": []},
+    "r2-four-accounts": {"shows": "Exactly at R2.", "expected_rules": ["R2"]},
+    "r2-unknown-accounts": {"shows": "R2 with two usernames that don't exist.", "expected_rules": ["R2"]},
+    "r3-success-between": {"shows": "A success in between starts the R3 count again.", "expected_rules": []},
+    "model-noon": {"shows": "One success at noon. Same counts as model-midnight.", "expected_rules": []},
+    "model-midnight": {"shows": "One success at midnight. The model can't tell it from noon.", "expected_rules": []},
+    "model-failures-first": {"shows": "Three failures, then a success. Same counts as model-success-first.", "expected_rules": ["R3"]},
+    "model-success-first": {"shows": "A success, then three failures. The model can't see the order.", "expected_rules": []}
+  }
+}

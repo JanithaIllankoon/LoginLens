@@ -30,14 +30,14 @@
 | | Task | Planned start | Deadline | Owner |
 |---|---|---|---|---|
 | ⬜ | Employee portal: registration, sign-in, sessions, rate limiting, event delivery | 21 Dec | 4 Jan | Eran, Dulmi, Janitha, Sasmitha |
-| 🔄 | Monitoring API: authentication, validation, event storage and duplicate prevention approved and merged (A2); detection integration and transaction handling implemented and locally tested (A3), awaiting review; detection recovery and remaining reliability testing pending (A5, A4) | 21 Dec | 5 Jan | Dulmi, Eran, Dulanjen |
-| ⬜ | Rule engine with R1, R2 and R3 | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
+| 🔄 | Monitoring API: authentication, validation, event storage and duplicate prevention approved and merged (A2); detection integration and transaction handling implemented and locally tested (A3), awaiting approval; detection recovery and remaining reliability testing pending (A5, A4) | 21 Dec | 5 Jan | Dulmi, Eran, Dulanjen |
+| 🔄 | Rule engine with R1, R2 and R3: rules built and tested (D2, D7) and merged into main; live event detection integration implemented and awaiting A3 approval | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Alerts with reasons, evidence, priority and R1 to R3 upgrade | 29 Dec | 5 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Context-aware R2 priority | 3 Jan | 10 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Dashboard sign-in, roles and layout | 23 Dec | 29 Dec | Janitha, Sasmitha, Eran, Dulmi |
 | ⬜ | Login history and alert queue | 27 Dec | 5 Jan | Janitha, Sasmitha |
 | ⬜ | Alert timeline and saved reviews | 3 Jan | 11 Jan | Janitha, Sasmitha, Eran, Dulmi |
-| 🔄 | RBA data (downloaded) split and prepared, office scenarios generated | 15 Dec | 7 Jan | Sasmitha, Janitha |
+| 🔄 | RBA data split and prepared (done), office scenario generator (done), final office scenarios generated after the thresholds are frozen | 15 Dec | 7 Jan | Sasmitha, Janitha |
 | ⬜ | Rules and dashboard tested, integration complete | 3 Jan | 15 Jan | Everyone |
 | ⬜ | Security and reliability testing | 10 Jan | 17 Jan | Dulanjen, Eran, Dulmi |
 

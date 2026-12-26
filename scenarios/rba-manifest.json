@@ -1,0 +1,50 @@
+{
+  "dataset": "RBA Login Dataset (Wiefling et al., 2022, doi:10.1145/3546069)",
+  "licence": "CC BY 4.0",
+  "dataset_md5": "cc1b1078b3929650e6c08678caffcc57",
+  "timezone": "not stated by the authors, treated as UTC",
+  "event_id_seed": 42,
+  "splits": {
+    "history": {
+      "start": "2020-02-03",
+      "end_exclusive": "2020-02-17",
+      "rows": 1021839,
+      "failed": 534261,
+      "attack_ip": 100981,
+      "takeover": 11,
+      "label_positive": 100985
+    },
+    "train": {
+      "start": "2020-02-17",
+      "end_exclusive": "2020-03-30",
+      "rows": 3033518,
+      "failed": 1600086,
+      "attack_ip": 281396,
+      "takeover": 20,
+      "label_positive": 281406
+    },
+    "validation": {
+      "start": "2020-03-30",
+      "end_exclusive": "2020-04-13",
+      "rows": 1022036,
+      "failed": 585569,
+      "attack_ip": 111639,
+      "takeover": 7,
+      "label_positive": 111642
+    },
+    "test": {
+      "start": "2020-04-13",
+      "end_exclusive": "2020-04-27",
+      "rows": 1010269,
+      "failed": 561054,
+      "attack_ip": 98127,
+      "takeover": 5,
+      "label_positive": 98129
+    }
+  },
+  "total_rows": 6087662,
+  "sha256": {
+    "rba-events.csv": "82da198a5d71b68c1467a4073f371c653760773eeb95b6304d16894273465bfd",
+    "rba-mapping.csv": "2c33c044a68ab96761315708149664d70bcf09f3eacaa4e114daa1904ee9d547"
+  }
+}

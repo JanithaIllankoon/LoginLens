@@ -755,3 +755,85 @@ def test_a3_rejected_event_does_not_run_detection(
     assert response.status_code == expected_status
     assert calls == []
     assert len(stored_events(monitor_app)) == 0
+
+
+def test_a3_real_r1_rule_fires_through_api(
+    monitor_client, monitor_app,
+    auth_headers, valid_event, monkeypatch
+):
+    """Verify that real R1 detection runs through the monitoring API."""
+
+    from monitor.detection import config
+
+    real_run = monitor_events.run
+    detection_results = []
+    event_ids = []
+    threshold = config.R1_MIN_FAILURES
+
+    def recording_run(event, conn):
+        findings = real_run(event, conn)
+        detection_results.append((event.event_id, findings))
+        return findings
+
+    monkeypatch.setattr(
+        monitor_events, "run", recording_run
+    )
+
+    start_time = (
+        datetime.now(timezone.utc)
+        - timedelta(minutes=5)
+    )
+
+    # Submit unsuccessful attempts on the same account.
+    for attempt in range(threshold):
+        event = valid_event.copy()
+        event["event_id"] = str(uuid4())
+        event["result"] = "failure"
+
+        event["timestamp"] = (
+            start_time + timedelta(seconds=10 * attempt)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        event_ids.append(event["event_id"])
+
+        response = monitor_client.post(
+            "/api/events",
+            json=event,
+            headers=auth_headers,
+            base_url="https://localhost",
+        )
+
+        assert response.status_code == 201
+
+    # Detection must run exactly once for every new event.
+    assert len(detection_results) == threshold
+    assert [
+        event_id for event_id, _ in detection_results
+    ] == event_ids
+
+    # No rule should fire before the R1 threshold.
+    for _, findings in detection_results[:-1]:
+        assert findings == []
+
+    # The final failure must trigger the real R1 rule.
+    final_findings = detection_results[-1][1]
+    assert len(final_findings) == 1
+
+    finding = final_findings[0]
+
+    assert finding.rule_id == "R1"
+    assert finding.key_type == "account"
+    assert finding.key_value == valid_event["account_id"]
+    assert finding.base_priority == "medium"
+    assert finding.event_ids == tuple(event_ids)
+    assert finding.explanation
+
+    # Verify successful storage and detection completion.
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == threshold
+    assert {row["event_id"] for row in rows} == set(event_ids)
+    assert all(
+        row["detection_status"] == "done"
+        for row in rows
+    )

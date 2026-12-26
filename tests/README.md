@@ -12,10 +12,11 @@ On Windows, using the project virtual environment:
 
 The automated tests currently cover:
 
+- Real R1 detection through the monitoring API, including threshold behaviour, exact supporting event IDs, Medium priority and successful detection status updates.
 - Application setup, proxy secret validation and trusted client addresses.
 - Session cookie configuration.
 - Database initialisation, schema validation and foreign key enforcement.
-- Detection engine foundation.
+- Detection engine and rules R1 to R3, at and around each threshold and window ([test_rules.py](test_rules.py)).
 - Monitoring API service-token authentication.
 - Six-field JSON event validation.
 - UUID version 4 and canonical lowercase formatting.
@@ -36,6 +37,8 @@ The automated tests currently cover:
 - Detection failure logging and HTTP `201` responses for successfully stored events.
 - Prevention of repeated detection for duplicate and conflicting events.
 - Prevention of detection processing for invalid and unauthorised events.
+- RBA preparation: field mapping, date split, checksum and repeatable output.
+- Fixtures and generated office scenarios: valid events that set off the expected rules.
 
 Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
@@ -45,4 +48,4 @@ Monitoring API tests are located in [test_monitor_events.py](test_monitor_events
 - A delivery failure is visible, and sign-in still completes within the agreed deadline.
 - Detection failure recovery, including rerunning pending and failed events without duplicating alerts or evidence.
 - Concurrent event submission and end-to-end event delivery.
-- Each rule below, exactly at and just outside its threshold and window, with tied timestamps and an intervening success.
+- Saving triggers and alerts, and upgrading an open R1 alert to R3 (D3).
