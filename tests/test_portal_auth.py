@@ -422,3 +422,108 @@ def test_web_login_without_csrf(portal_client):
     )
 
     assert response.status_code == 400
+
+def test_home_requires_login(portal_client):
+    from urllib.parse import urlsplit
+
+    response = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 302
+    assert urlsplit(response.headers["Location"]).path == "/login"
+
+def test_authenticated_home_access(portal_client, portal_app):
+    from portal.auth import register_employee
+
+    with portal_app.app_context():
+        assert register_employee(
+            "employee30", "TestPassword123!"
+        )
+
+    login_response = submit_employee_login(
+        portal_client, "employee30", "TestPassword123!"
+    )
+
+    assert login_response.status_code == 302
+
+    response = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 200
+    assert b"employee30" in response.data
+
+    refreshed_page = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert refreshed_page.status_code == 200
+
+def test_authenticated_home_access(portal_client, portal_app):
+    from portal.auth import register_employee
+
+    with portal_app.app_context():
+        assert register_employee(
+            "employee30", "TestPassword123!"
+        )
+
+    login_response = submit_employee_login(
+        portal_client, "employee30", "TestPassword123!"
+    )
+
+    assert login_response.status_code == 302
+
+    response = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 200
+    assert b"employee30" in response.data
+
+    refreshed_page = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert refreshed_page.status_code == 200
+
+def test_logout_requires_post_and_csrf(portal_client, portal_app):
+    from portal.auth import register_employee
+
+    with portal_app.app_context():
+        assert register_employee(
+            "employee32", "TestPassword123!"
+        )
+
+    response = submit_employee_login(
+        portal_client, "employee32", "TestPassword123!"
+    )
+
+    assert response.status_code == 302
+
+    response = portal_client.get(
+        "/logout",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 405
+
+    response = portal_client.post(
+        "/logout",
+        base_url="https://localhost",
+        headers={"Referer": "https://localhost/"},
+    )
+
+    assert response.status_code == 400
+
+    response = portal_client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 200

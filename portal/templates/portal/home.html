@@ -1,6 +1,29 @@
 {% extends "portal/layout.html" %}
+
 {% block title %}Employee portal | LoginLens{% endblock %}
+
 {% block content %}
+
 <h1>Employee portal</h1>
-<p>The portal is running. Registration and sign-in are not built yet.</p>
+
+{% for category, message in get_flashed_messages(
+    with_categories=true
+) %}
+    <p role="status">{{ message }}</p>
+{% endfor %}
+
+<p>Welcome, {{ current_user.account_id }}.</p>
+
+<p>You are securely signed in to LoginLens.</p>
+
+<form method="POST" action="{{ url_for('auth.logout') }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit">Sign out</button>
+
+</form>
+
 {% endblock %}

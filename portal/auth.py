@@ -19,7 +19,12 @@ from flask import (
     url_for,
     session,
 )
-from flask_login import UserMixin, login_user
+from flask_login import (
+    UserMixin,
+    login_user,
+    login_required,
+    logout_user,
+)
 
 from common.db import get_db
 from .extensions import login_manager
@@ -141,7 +146,9 @@ def load_user(user_id: str):
 
 
 @bp.get("/")
+@login_required
 def home():
+    """Display the homepage for authenticated employees."""
     return render_template("portal/home.html")
     
 @bp.route("/register", methods=["GET", "POST"])
@@ -188,3 +195,15 @@ def login():
         flash("Invalid account ID or password.", "danger")
 
     return render_template("portal/login.html")
+
+@bp.post("/logout")
+@login_required
+def logout():
+    """End the authenticated employee session."""
+
+    session.clear()
+    logout_user()
+
+    flash("You have been signed out successfully.", "success")
+
+    return redirect(url_for("auth.login"))
