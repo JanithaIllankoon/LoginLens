@@ -25,7 +25,26 @@ def client(name, request):
 
 
 def test_home_page_loads_through_caddy(client):
-    assert client.get("/").status_code == 200
+    from urllib.parse import urlsplit
+
+    response = client.get(
+        "/",
+        base_url="https://localhost",
+    )
+
+    if client.application.name == "portal":
+        assert response.status_code == 302
+        assert urlsplit(response.headers["Location"]).path == "/login"
+
+        login_page = client.get(
+            response.headers["Location"],
+            base_url="https://localhost",
+        )
+
+        assert login_page.status_code == 200
+
+    else:
+        assert response.status_code == 200
 
 
 def test_styles_and_logo_are_served(client):
