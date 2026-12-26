@@ -1,9 +1,14 @@
-"""Tests for monitoring API authentication and validation."""
+"""Tests for monitoring API validation, storage and detection integration."""
 
 import json
 import pytest
 import sqlite3
 
+
+from contextlib import closing
+
+from monitor import events as monitor_events
+from monitor.detection import LoginEvent
 from common.db import get_db
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
@@ -235,7 +240,7 @@ def test_event_is_stored(
         assert rows[0][field] == value
 
     assert rows[0]["received_at"]
-    assert rows[0]["detection_status"] == "pending"
+    assert rows[0]["detection_status"] == "done"
 
 
 def test_duplicate_event(
@@ -533,3 +538,220 @@ def test_wrong_content_type(
 
     assert response.status_code == 400
     assert stored_events(monitor_app) == []
+
+
+def a3_database_value(monitor_app, query, params=()):
+    """Read committed data through a separate database connection."""
+    with closing(sqlite3.connect(
+        monitor_app.config["DATABASE"]
+    )) as conn:
+        return conn.execute(query, params).fetchone()[0]
+
+
+def write_a3_test_trigger(event, conn):
+    """Simulate a detection engine database write."""
+    conn.execute(
+        """
+        INSERT INTO rule_triggers (
+            rule_id,
+            key_type,
+            key_value,
+            completing_event_id,
+            triggered_at
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            "R1",
+            "account",
+            event.account_id,
+            event.event_id,
+            event.timestamp
+        )
+    )
+
+
+def test_a3_detection_runs_after_storage(
+    monitor_client, monitor_app,
+    auth_headers, valid_event, monkeypatch
+):
+    calls = []
+
+    def fake_run(event, conn):
+        status = a3_database_value(
+            monitor_app,
+            """
+            SELECT detection_status
+            FROM events
+            WHERE event_id = ?
+            """,
+            (event.event_id,)
+        )
+
+        calls.append((event, status, conn.in_transaction))
+
+        write_a3_test_trigger(event, conn)
+        return []
+
+    monkeypatch.setattr(monitor_events, "run", fake_run)
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 201
+
+    assert calls == [
+        (LoginEvent(**valid_event), "pending", True)
+    ]
+
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == 1
+    assert rows[0]["detection_status"] == "done"
+
+    assert a3_database_value(
+        monitor_app,
+        "SELECT COUNT(*) FROM rule_triggers"
+    ) == 1
+
+
+def test_a3_detection_failure_rolls_back(
+    monitor_client, monitor_app,
+    auth_headers, valid_event, monkeypatch, caplog
+):
+    calls = []
+
+    def failing_run(event, conn):
+        write_a3_test_trigger(event, conn)
+
+        calls.append(event.event_id)
+
+        raise RuntimeError("Simulated detection failure")
+
+    monkeypatch.setattr(
+        monitor_events, "run", failing_run
+    )
+
+    response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == 201
+    assert calls == [valid_event["event_id"]]
+
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == 1
+
+    for field, value in valid_event.items():
+        assert rows[0][field] == value
+
+    assert rows[0]["detection_status"] == "error"
+
+    assert a3_database_value(
+        monitor_app,
+        "SELECT COUNT(*) FROM rule_triggers"
+    ) == 0
+
+    assert "Detection failed" in caplog.text
+    assert valid_event["event_id"] in caplog.text
+
+
+@pytest.mark.parametrize(
+    "conflict, expected_status",
+    [
+        (False, 200),
+        (True, 409),
+    ],
+    ids=["duplicate", "conflict"]
+)
+def test_a3_existing_event_does_not_rerun_detection(
+    monitor_client, monitor_app,
+    auth_headers, valid_event, monkeypatch,
+    conflict, expected_status
+):
+    calls = []
+
+    def fake_run(event, conn):
+        calls.append(event.event_id)
+        return []
+
+    monkeypatch.setattr(monitor_events, "run", fake_run)
+
+    first_response = monitor_client.post(
+        "/api/events",
+        json=valid_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert first_response.status_code == 201
+
+    repeated_event = valid_event.copy()
+
+    if conflict:
+        repeated_event["account_id"] = "emp-9999"
+
+    second_response = monitor_client.post(
+        "/api/events",
+        json=repeated_event,
+        headers=auth_headers,
+        base_url="https://localhost",
+    )
+
+    assert second_response.status_code == expected_status
+
+    assert calls == [valid_event["event_id"]]
+
+    rows = stored_events(monitor_app)
+
+    assert len(rows) == 1
+    assert rows[0]["account_id"] == valid_event["account_id"]
+    assert rows[0]["detection_status"] == "done"
+
+@pytest.mark.parametrize(
+    "unauthorized, expected_status",
+    [
+        (False, 400),
+        (True, 401),
+    ],
+    ids=["invalid-event", "unauthorized"]
+)
+def test_a3_rejected_event_does_not_run_detection(
+    monitor_client, monitor_app,
+    auth_headers, valid_event, monkeypatch,
+    unauthorized, expected_status
+):
+    calls = []
+
+    def fake_run(event, conn):
+        calls.append(event.event_id)
+        return []
+
+    monkeypatch.setattr(monitor_events, "run", fake_run)
+
+    event = valid_event.copy()
+    headers = auth_headers.copy()
+
+    if unauthorized:
+        headers["Authorization"] = "Bearer wrong-token"
+    else:
+        event["result"] = "invalid-result"
+
+    response = monitor_client.post(
+        "/api/events",
+        json=event,
+        headers=headers,
+        base_url="https://localhost",
+    )
+
+    assert response.status_code == expected_status
+    assert calls == []
+    assert len(stored_events(monitor_app)) == 0

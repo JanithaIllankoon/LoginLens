@@ -28,6 +28,14 @@ The automated tests currently cover:
 - Event storage and received timestamps.
 - Duplicate event prevention and conflicting event IDs.
 - Database error handling and rejection of invalid or unauthorised events.
+- Detection processing starts only after the original event has been committed.
+- Correct conversion of validated events into detection engine input.
+- Successful detection transactions and status updates to `done`.
+- Rollback of simulated partial detection writes when detection fails.
+- Preservation of the original event and status update to `error` after detection failure.
+- Detection failure logging and HTTP `201` responses for successfully stored events.
+- Prevention of repeated detection for duplicate and conflicting events.
+- Prevention of detection processing for invalid and unauthorised events.
 
 Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
@@ -35,6 +43,6 @@ Monitoring API tests are located in [test_monitor_events.py](test_monitor_events
 
 - A regular employee cannot open the admin dashboard.
 - A delivery failure is visible, and sign-in still completes within the agreed deadline.
-- Detection integration and failure recovery.
+- Detection failure recovery, including rerunning pending and failed events without duplicating alerts or evidence.
 - Concurrent event submission and end-to-end event delivery.
 - Each rule below, exactly at and just outside its threshold and window, with tied timestamps and an intervening success.
