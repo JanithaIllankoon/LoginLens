@@ -1,0 +1,39 @@
+{% extends "monitor/layout.html" %}
+{% from "monitor/components.html" import filter_form, results %}
+{% block help %}
+<p>Login attempts appear newest first. Times use UTC and both filter dates are included.</p>
+<p>Rate Limited means the portal blocked the attempt after too many requests. It counts as an unsuccessful attempt.</p>
+<p>When you follow an alert, the source filter shows attempts from that IP address. Choose Show All to clear the filters.</p>
+{% endblock %}
+{% block content %}
+{{ filter_form(url_for('dashboard.history'), filters) }}
+<table class="dashboard-table">
+  <caption class="visually-hidden">Login attempts, newest first</caption>
+  <thead>
+    <tr>
+      <th scope="col">Date</th>
+      <th scope="col">Time (UTC)</th>
+      <th scope="col">Account</th>
+      <th scope="col">Source</th>
+      <th scope="col">Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+      <tr>
+        <td data-label="Date">{{ preview_date.strftime('%d %b') }}</td>
+        <td data-label="Time (UTC)">{{ event.time }}</td>
+        <td data-label="Account"><strong class="identifier">{{ event.account }}</strong></td>
+        <td data-label="Source"><span class="identifier">{{ event.source }}</span></td>
+        <td data-label="Result"><span class="badge result-{{ event.result }}">{{ results[event.result] }}</span></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">No attempts match these filters. <a href="{{ url_for('dashboard.history') }}">Show All Attempts</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<footer class="dashboard-summary">
+  <span>{{ events|length }} Login Attempt{{ '' if events|length == 1 else 's' }}</span>
+  <span>Newest First</span>
+</footer>
+{% endblock %}

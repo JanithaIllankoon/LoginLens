@@ -12,6 +12,7 @@ On Windows, using the project virtual environment:
 
 The automated tests currently cover:
 
+- Dashboard preview navigation, filters, escaping and isolation from stored events ([test_dashboard_layout.py](test_dashboard_layout.py)).
 - Real R1 detection through the monitoring API, including threshold behaviour, exact supporting event IDs, Medium priority and successful detection status updates.
 - Application setup, proxy secret validation and trusted client addresses.
 - Session cookie configuration.

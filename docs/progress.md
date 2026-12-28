@@ -1,6 +1,6 @@
 # Progress checklist
 
-✅ done · 🔄 in progress · ⬜ not started. Last updated 26 December 2026. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
+✅ done · 🔄 in progress · ⬜ not started. Last updated 27 December 2026. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
 
 ## Planning and design
 
@@ -34,8 +34,8 @@
 | 🔄 | Rule engine with R1, R2 and R3: rules built and tested (D2, D7) and merged into main; live event detection integration implemented and awaiting A3 approval | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Alerts with reasons, evidence, priority and R1 to R3 upgrade | 29 Dec | 5 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Context-aware R2 priority | 3 Jan | 10 Jan | Janitha, Sasmitha, Dulanjen |
-| ⬜ | Dashboard sign-in, roles and layout | 23 Dec | 29 Dec | Janitha, Sasmitha, Eran, Dulmi |
-| ⬜ | Login history and alert queue | 27 Dec | 5 Jan | Janitha, Sasmitha |
+| 🔄 | Dashboard layout (B2) built with sample data. Sign-in and roles (B1) pending | 23 Dec | 29 Dec | Janitha, Sasmitha, Eran, Dulmi |
+| 🔄 | Login history and alert queue layouts with preview filters. Database integration (B3, B6) pending | 27 Dec | 5 Jan | Janitha, Sasmitha |
 | ⬜ | Alert timeline and saved reviews | 3 Jan | 11 Jan | Janitha, Sasmitha, Eran, Dulmi |
 | 🔄 | RBA data split and prepared (done), office scenario generator (done), final office scenarios generated after the thresholds are frozen | 15 Dec | 7 Jan | Sasmitha, Janitha |
 | ⬜ | Rules and dashboard tested, integration complete | 3 Jan | 15 Jan | Everyone |

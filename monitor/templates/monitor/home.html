@@ -1,6 +1,65 @@
 {% extends "monitor/layout.html" %}
-{% block title %}Dashboard | LoginLens{% endblock %}
+{% from "monitor/components.html" import filter_form, icon %}
+{% block help %}
+<p>Pending alerts appear first, from high to low priority. Within each priority, the newest alerts appear first.</p>
+<dl>
+  <dt>R1</dt><dd>Repeated failures on one account.</dd>
+  <dt>R2</dt><dd>Failures across accounts from one source.</dd>
+  <dt>R3</dt><dd>A successful sign-in after repeated failures.</dd>
+</dl>
+<p>Use the arrow to see login attempts from the same source. The count beside Alert Queue includes all pending alerts, even when you filter the queue.</p>
+{% endblock %}
 {% block content %}
-<h1>Admin dashboard</h1>
-<p>The monitoring app is running. Sign-in, alerts and login history are not built yet.</p>
+<nav class="queue-status" aria-label="Filter by alert status">
+  {% for key in ['', 'pending', 'reviewed', 'dismissed'] %}
+    <a href="{{ url_for('dashboard.home', status=key, **filters) }}"{% if status == key %} aria-current="true"{% endif %}>
+      {{ key|capitalize if key else 'All Alerts' }} <strong>{{ counts[key] if key else total }}</strong>
+    </a>
+  {% endfor %}
+</nav>
+{{ filter_form(url_for('dashboard.home'), filters, status) }}
+<table class="dashboard-table">
+  <caption class="visually-hidden">Alerts ordered by review status, priority and time</caption>
+  <thead>
+    <tr>
+      <th scope="col">Raised</th>
+      <th scope="col">Rule</th>
+      <th scope="col">Account / Source</th>
+      <th scope="col">Reason</th>
+      <th scope="col">Priority</th>
+      <th scope="col">Status</th>
+      <th scope="col"><span class="visually-hidden">Login History</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alert in alerts %}
+      <tr>
+        <td data-label="Raised">{{ alert.time }} <small>{{ preview_date.strftime('%d %b') }}</small></td>
+        <td data-label="Rule"><strong class="identifier">{{ alert.rule }}</strong></td>
+        <td data-label="Account / Source">
+          {% if alert.rule == 'R2' %}
+            <strong class="identifier">{{ alert.source }}</strong> <small>{{ alert.accounts|length }} Accounts</small>
+          {% else %}
+            <strong class="identifier">{{ alert.accounts[0] }}</strong> <small class="identifier">{{ alert.source }}</small>
+          {% endif %}
+        </td>
+        <td data-label="Reason"><strong>{{ alert.explanation }}</strong> <small class="identifier">Alert #{{ alert.alert_id }}</small></td>
+        <td data-label="Priority"><span class="badge priority-{{ alert.priority }}">{{ alert.priority|capitalize }}</span></td>
+        <td data-label="Status"><span class="badge status-{{ alert.status }}">{{ alert.status|capitalize }}</span></td>
+        <td>
+          <a class="history-link icon-action" href="{{ url_for('dashboard.history', source=alert.source) }}"
+             aria-label="View login history for source {{ alert.source }}" title="View login history for this source">
+            <span>Login History</span> {{ icon('arrow') }}
+          </a>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">No alerts match these filters. <a href="{{ url_for('dashboard.home') }}">Show All Alerts</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<footer class="dashboard-summary">
+  <span>{{ alerts|length }} Of {{ total }} Alert{{ '' if total == 1 else 's' }}</span>
+  <span>Pending First</span>
+</footer>
 {% endblock %}

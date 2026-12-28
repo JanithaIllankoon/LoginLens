@@ -1,0 +1,54 @@
+{% set paths = {
+  'queue': 'M3 4h18v16H3z M7 9h1m4 0h5M7 15h1m4 0h5',
+  'history': 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
+  'calendar': 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18',
+  'preview': 'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  'info': 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7v.5',
+  'close': 'M5 5l14 14M19 5 5 19',
+  'arrow': 'M3 12h17m-6-6 6 6-6 6',
+  'filter': 'M3 6h4m4 0h10M7 4h4v4H7zM3 17h10m4 0h4m-8-2h4v4h-4z'
+} %}
+{% macro icon(name) -%}
+<svg class="dashboard-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+  <path d="{{ paths[name] }}"/>
+</svg>
+{%- endmacro %}
+
+{% set results = {'success': 'Success', 'failure': 'Failure', 'rate_limited': 'Rate Limited'} %}
+{% macro filter_form(action, filters, status='') %}
+<form class="dashboard-filters" action="{{ action }}" method="get" role="search" aria-label="Filter results">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  {% if 'rule' in filters %}
+    <label>Rule
+      <select name="rule" class="form-select">
+        <option value="">All Rules</option>
+        {% for rule in ['R1', 'R2', 'R3'] %}
+          <option{% if filters.rule == rule %} selected{% endif %}>{{ rule }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  <label>Account
+    <input class="form-control" type="search" name="account" value="{{ filters.account }}" placeholder="Search Account">
+  </label>
+  {% if 'source' in filters %}
+    <label>Source
+      <input class="form-control" type="search" name="source" value="{{ filters.source }}" placeholder="IP Address">
+    </label>
+    <label>Result
+      <select name="result" class="form-select">
+        <option value="">All Results</option>
+        {% for result, label in results.items() %}
+          <option value="{{ result }}"{% if filters.result == result %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  <label>From<input class="form-control" type="date" name="from" value="{{ filters.from }}"></label>
+  <label>To<input class="form-control" type="date" name="to" value="{{ filters.to }}"></label>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">{{ icon('filter') }} Apply</button>
+    <a href="{{ action }}">Show All</a>
+  </div>
+</form>
+{% endmacro %}

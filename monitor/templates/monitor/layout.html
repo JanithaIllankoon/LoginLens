@@ -1,12 +1,51 @@
 {% extends "base.html" %}
+{% from "monitor/components.html" import icon %}
+{% block title %}{{ page_title }} | LoginLens{% endblock %}
 {% block body %}
+<a class="skip-link visually-hidden-focusable" href="#main">Skip To Content</a>
 <div class="dashboard">
-  <nav class="sidebar" aria-label="Main">
+  <aside class="sidebar">
     <img src="{{ url_for('common.static', filename='loginlens-logo-dark.svg') }}" alt="LoginLens">
-    {# B2: links to the alert queue and login history #}
-  </nav>
-  <main class="p-4 p-lg-5">
+    <nav aria-label="Monitoring">
+      <a href="{{ url_for('dashboard.home') }}"{% if request.endpoint == 'dashboard.home' %} aria-current="page"{% endif %}>
+        {{ icon('queue') }} Alert Queue
+        {% if pending_count is defined %}
+          <strong>{{ pending_count }}<span class="visually-hidden"> pending alerts</span></strong>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('dashboard.history') }}"{% if request.endpoint == 'dashboard.history' %} aria-current="page"{% endif %}>
+        {{ icon('history') }} Login History
+      </a>
+    </nav>
+    {% block account %}
+      {% if preview_date %}
+        <div class="sidebar-account">
+          {{ icon('preview') }}
+          <div><strong>Dashboard Preview</strong><small>Sample Data Only</small></div>
+        </div>
+      {% endif %}
+    {% endblock %}
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="dashboard-header">
+      <div class="dashboard-title">
+        {% block heading %}<h1>{{ page_title }}</h1>{% endblock %}
+        <button type="button" class="icon-action" aria-label="About {{ page_title }}"
+                aria-haspopup="dialog" aria-controls="dashboard-help">{{ icon('info') }}</button>
+      </div>
+      {% if preview_date %}
+        <div class="dashboard-date">{{ icon('calendar') }} <time datetime="{{ preview_date }}">{{ preview_date.strftime('%d %B %Y') }}</time> / UTC</div>
+      {% endif %}
+    </header>
+    <dialog id="dashboard-help" aria-labelledby="help-title">
+      <form method="dialog">
+        <h2 id="help-title">About {{ page_title }}</h2>
+        <button class="icon-action" aria-label="Close" autofocus>{{ icon('close') }}</button>
+      </form>
+      {% block help %}{% endblock %}
+    </dialog>
     {% block content %}{% endblock %}
   </main>
 </div>
+<script defer src="{{ url_for('common.static', filename='dashboard.js') }}"></script>
 {% endblock %}

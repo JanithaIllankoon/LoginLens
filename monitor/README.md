@@ -10,6 +10,14 @@ The Flask application uses its own SQLite database.
 
 ## Implemented functionality
 
+### Dashboard layout (B2)
+
+Open `/` for the alert queue or `/history` for login history through the monitoring app's Caddy address. The layout uses fictional examples from the supervisor walkthrough on 15 December 2026. Use the filters or follow a queue row's arrow to see login attempts from that source. Show All clears the filters.
+
+The dashboard applies Stoa to the LoginLens branding. Priority, review status and login results use solid pills with a dot and a text label. Other controls stay square. The info button beside each heading explains the view.
+
+Both pages use [layout.html](templates/monitor/layout.html). The sidebar shows the pending count and a preview notice. B1 will supply the account and sign-out controls in the `account` block. Require the admin check on both routes before replacing [dashboard_preview.py](dashboard_preview.py) with database queries in B3 and B6. The preview never reads the monitoring database.
+
 ### Monitoring API (A2)
 
 - Receives login events through `POST /api/events`.
@@ -48,6 +56,6 @@ Automated API and detection integration tests are available in [test_monitor_eve
 - **Detection failure recovery (A5):** Recover and rerun pending or failed detection.
 - **Alerts (D3):** Save each trigger and alert with its supporting events, and upgrade an open R1 alert to R3.
 - **Context-aware priority:** Lowers the priority of familiar shared-network R2 activity without hiding it.
-- **Admin dashboard:** Alert queue, evidence timeline and review decisions.
+- **Admin dashboard:** Sign-in and roles (B1), live queue and history (B3, B6), evidence timeline (B4) and review decisions (B5).
 
 Owners: monitoring API lead, detection lead, dashboard lead (names in the [README](../README.md#team)).
