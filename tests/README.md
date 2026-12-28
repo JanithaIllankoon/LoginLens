@@ -43,6 +43,27 @@ The automated tests currently cover:
 
 Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
+## Employee portal authentication (P3)
+
+`test_portal_auth.py` covers:
+
+- Argon2id password hashing and verification.
+- Random password salts and invalid hashes.
+- Employee registration and duplicate account prevention.
+- Account ID normalisation and validation.
+- Minimum password length enforcement.
+- UTC registration timestamps.
+- Successful and unsuccessful employee authentication.
+- CSRF protection for registration, sign-in and sign-out.
+- Authenticated sessions and protected homepage access.
+- Sign-out and denial of access after session termination.
+
+Run the portal authentication tests separately using:
+
+`python -m pytest tests/test_portal_auth.py -v`
+
+Tests use temporary databases and fictional employee accounts.
+
 ## Still to write
 
 - A regular employee cannot open the admin dashboard.
