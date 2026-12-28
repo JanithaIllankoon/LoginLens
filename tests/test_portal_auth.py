@@ -253,6 +253,7 @@ def test_web_registration(portal_client, portal_app):
 
     assert response.status_code == 200
     assert b"Account created successfully" in response.data
+    assert b'href="/login"' in response.data
 
     with portal_app.app_context():
         user = get_db().execute(

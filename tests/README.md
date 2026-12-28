@@ -2,8 +2,46 @@
 
 Run `python -m pytest` from the repository folder.
 
-The tests cover application setup, proxy security, cookie
-security flags, databases and detection engine functionality.
+On Windows, using the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+## Current test coverage
+
+The automated tests currently cover:
+
+- Dashboard preview navigation, filters, escaping and isolation from stored events ([test_dashboard_layout.py](test_dashboard_layout.py)).
+- Real R1 detection through the monitoring API, including threshold behaviour, exact supporting event IDs, Medium priority and successful detection status updates.
+- Application setup, proxy secret validation and trusted client addresses.
+- Session cookie configuration.
+- Database initialisation, schema validation and foreign key enforcement.
+- Detection engine and rules R1 to R3, at and around each threshold and window ([test_rules.py](test_rules.py)).
+- Monitoring API service-token authentication.
+- Six-field JSON event validation.
+- UUID version 4 and canonical lowercase formatting.
+- IPv4 and IPv6 address validation.
+- Known and unknown account events.
+- Rate-limited event storage.
+- Timestamp validation and future-time boundaries.
+- Invalid JSON, duplicate JSON fields and incorrect content types.
+- The 4 KB request body size limit.
+- Event storage and received timestamps.
+- Duplicate event prevention and conflicting event IDs.
+- Database error handling and rejection of invalid or unauthorised events.
+- Detection processing starts only after the original event has been committed.
+- Correct conversion of validated events into detection engine input.
+- Successful detection transactions and status updates to `done`.
+- Rollback of simulated partial detection writes when detection fails.
+- Preservation of the original event and status update to `error` after detection failure.
+- Detection failure logging and HTTP `201` responses for successfully stored events.
+- Prevention of repeated detection for duplicate and conflicting events.
+- Prevention of detection processing for invalid and unauthorised events.
+- RBA preparation: field mapping, date split, checksum and repeatable output.
+- Fixtures and generated office scenarios: valid events that set off the expected rules.
+
+Monitoring API tests are located in [test_monitor_events.py](test_monitor_events.py).
 
 ## Employee portal authentication (P3)
 
@@ -28,12 +66,8 @@ Tests use temporary databases and fictional employee accounts.
 
 ## Still to write
 
-- The API rejects a missing or invalid service token.
 - A regular employee cannot open the admin dashboard.
-- A repeated event ID creates one stored record, and the
-  same ID with different contents is rejected.
-- A delivery failure is visible, and sign-in still completes
-  within the agreed deadline.
-- Each rule is tested below, exactly at and just outside
-  its threshold and window, with tied timestamps and an
-  intervening success.
+- A delivery failure is visible, and sign-in still completes within the agreed deadline.
+- Detection failure recovery, including rerunning pending and failed events without duplicating alerts or evidence.
+- Concurrent event submission and end-to-end event delivery.
+- Saving triggers and alerts, and upgrading an open R1 alert to R3 (D3).

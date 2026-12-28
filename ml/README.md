@@ -1,6 +1,6 @@
 # Offline ML experiment
 
-Planned. No code yet. Install its packages with `python -m pip install -r ml/requirements.txt`, and run scripts from the repository folder so they can import `monitor.detection`.
+Planned. No code yet. The input is ready: `python -m scenarios.prepare_rba` writes `LoginLens-data/prepared/rba-events.csv` ([details](../scenarios/README.md)), so the next task is M3, windows and features. Don't score the `test` part until the freeze. It is used once. Install its packages with `python -m pip install -r ml/requirements.txt`, and run scripts from the repository folder so they can import `monitor.detection`.
 
 One standalone Python script (no notebook required) that groups events into five-minute windows per source, trains Isolation Forest on normal training windows, and compares it with rules R1–R3 on the same held-out windows. Features: total attempts, unsuccessful attempts and distinct accounts with unsuccessful attempts.
 

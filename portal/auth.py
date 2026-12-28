@@ -1,4 +1,3 @@
-
 """Employee pages: registration, sign-in, sign-out and home.
 
 To build here: P3 (accounts and sessions), P4 (login events), P6 (rate limiting).
@@ -39,15 +38,12 @@ def hash_password(password: str) -> str:
     """Hash an employee password using Argon2id."""
     return password_hasher.hash(password)
 
-
 def verify_password(password_hash: str, password: str) -> bool:
     """Check whether a password matches its stored hash."""
     try:
         return password_hasher.verify(password_hash, password)
     except (VerificationError, InvalidHashError):
         return False
-
-
 
 def register_employee(account_id: str, password: str) -> bool:
     """Create an employee account with a securely hashed password."""
@@ -89,8 +85,6 @@ def register_employee(account_id: str, password: str) -> bool:
     except sqlite3.IntegrityError:
         db.rollback()
         return False
-
-
 
 class User(UserMixin):
     """Represent a registered employee account."""
@@ -144,13 +138,12 @@ def load_user(user_id: str):
 
     return User(user["id"], user["account_id"])
 
-
 @bp.get("/")
 @login_required
 def home():
     """Display the homepage for authenticated employees."""
     return render_template("portal/home.html")
-    
+
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     """Display and process the employee registration form."""
