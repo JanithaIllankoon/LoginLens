@@ -463,34 +463,60 @@ def test_authenticated_home_access(portal_client, portal_app):
 
     assert refreshed_page.status_code == 200
 
-def test_authenticated_home_access(portal_client, portal_app):
-    from portal.auth import register_employee
+def test_employee_logout(portal_client, portal_app):
+    import re
+    from urllib.parse import urlsplit
 
     with portal_app.app_context():
         assert register_employee(
-            "employee30", "TestPassword123!"
+            "employee31", "TestPassword123!"
         )
 
     login_response = submit_employee_login(
-        portal_client, "employee30", "TestPassword123!"
+        portal_client, "employee31", "TestPassword123!"
     )
 
     assert login_response.status_code == 302
 
-    response = portal_client.get(
+    page = portal_client.get(
         "/",
         base_url="https://localhost",
     )
 
-    assert response.status_code == 200
-    assert b"employee30" in response.data
+    assert page.status_code == 200
 
-    refreshed_page = portal_client.get(
+    token = re.search(
+        r'name="csrf_token"\s+value="([^"]+)"',
+        page.get_data(as_text=True),
+    )
+
+    assert token is not None
+
+    response = portal_client.post(
+        "/logout",
+        data={"csrf_token": token.group(1)},
+        base_url="https://localhost",
+        headers={"Referer": "https://localhost/"},
+    )
+
+    assert response.status_code == 302
+    assert urlsplit(response.headers["Location"]).path == "/login"
+
+    with portal_client.session_transaction(
+        base_url="https://localhost"
+    ) as session:
+        assert "_user_id" not in session
+
+    protected_page = portal_client.get(
         "/",
         base_url="https://localhost",
     )
 
-    assert refreshed_page.status_code == 200
+    assert protected_page.status_code == 302
+
+    assert urlsplit(
+        protected_page.headers["Location"]
+    ).path == "/login"
 
 def test_logout_requires_post_and_csrf(portal_client, portal_app):
     from portal.auth import register_employee

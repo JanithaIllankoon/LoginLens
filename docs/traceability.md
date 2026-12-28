@@ -3,17 +3,16 @@
 Every requirement from the supervisor's project brief and the first supervision meeting summary, where the design meets it, and the evidence that will prove it. Team-added Must requirements are listed at the end so they have evidence too.
 
 - **IDs.** Trace rows use an `S-` prefix (supervisor) or `G-` prefix (Group 9). Implementation tasks in the Implementation Plan keep their own IDs (P1, A2, M1 …), so trace `S-M1` (the model) and task `M1` (the generator) are never confused. The Requirements Specification's Trace column uses these IDs.
-- **Status.** Designed → Built → Tested. Every row is still **Designed**: nothing has been built.
-- **Evidence link.** Filled in with a link to the test, screenshot, file or result once it exists. Empty means no evidence yet.
+- **Status.** Designed → Built → Tested. Statuses are updated as requirements are implemented and verified through testing.- **Evidence link.** Filled in with a link to the test, screenshot, file or result once it exists. Empty means no evidence yet.
 - **Owner.** The part of the system the evidence belongs to. Its developer is in [team-roles.md](team-roles.md#development-roles): Portal is the Portal and Accounts backend developer, Monitoring API the API, Security and DevOps backend developer, Detection the Detection Engine developer, Dashboard the Frontend Developer (with Portal and Accounts for sign-in and roles), and Data and ML the ML Engineer. Names are added once the team confirms them.
 
 ## Employee portal
 
 | ID | Requirement | Where in the design | Evidence needed | Owner | Status | Evidence link |
 |---|---|---|---|---|---|---|
-| S-P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, sign in and sign out with the Flask test client; registration refuses a duplicate, empty or over-64-character account ID (FR32) | Portal | Designed | |
-| S-P2 | Argon2id password hashing | `users.password_hash` via argon2-cffi | Test: the stored hash starts with `$argon2id$` | Portal | Designed | |
-| S-P3 | Session management | Flask-Login, cookie flags in [architecture](architecture.md#application-security) | Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Designed | |
+| S-P1 | Registration and sign-in for test employees | `portal/`, `users` table | Test: register, sign in and sign out with the Flask test client; registration refuses a duplicate, empty or over-64-character account ID (FR32) | Portal | Tested | [Portal authentication tests](../tests/test_portal_auth.py): `test_web_registration`, `test_web_login_success`, `test_employee_logout`, `test_duplicate_account_registration`, `test_invalid_account_id` |
+| S-P2 | Argon2id password hashing | `users.password_hash` via argon2-cffi | Test: the stored hash starts with `$argon2id$` | Portal | Tested | [Password hashing tests](../tests/test_portal_auth.py): `test_password_uses_argon2id`, `test_correct_password`, `test_incorrect_password`, `test_employee_registration` |
+| S-P3 | Session management | Flask-Login, cookie flags in [architecture](architecture.md#application-security) | Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Tested | [Session tests](../tests/test_portal_auth.py): `test_home_requires_login`, `test_authenticated_home_access`, `test_employee_logout`; [Cookie security tests](../tests/test_app_setup.py) |Test: a protected page redirects when signed out; the cookie has `Secure`, `HttpOnly` and `SameSite` | Portal | Designed | |
 | S-P4 | Rate limiting of repeated attempts | Flask-Limiter; blocked attempts become `rate_limited` events | Test: the attempt over the limit returns `429` and an event is still written | Portal | Designed | |
 | S-P5 | Record successes and failures with event ID, account, UTC timestamp, result and source | [event-format.md](event-format.md) | Test: a success, a failure and a blocked attempt each produce one event with exactly the six fields | Portal | Designed | |
 | S-P6 | Keep passwords and session secrets out of logs | Event format rule, no secrets in payloads or log lines | Test: event payloads and log output contain no password, hash, session ID or token | Portal | Designed | |

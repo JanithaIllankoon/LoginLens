@@ -1,6 +1,6 @@
 # Progress checklist
 
-✅ done · 🔄 in progress · ⬜ not started. Last updated 23 December 2026. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
+✅ done · 🔄 in progress · ⬜ not started. Last updated 28 December 2026.. When a task changes, update its mark and this date. Dates follow the proposal's schedule and Gantt chart; the main deadlines are in the [README](../README.md#milestones).
 
 ## Planning and design
 
@@ -29,7 +29,7 @@
 
 | | Task | Planned start | Deadline | Owner |
 |---|---|---|---|---|
-| ⬜ | Employee portal: registration, sign-in, sessions, rate limiting, event delivery | 21 Dec | 4 Jan | Eran, Dulmi, Janitha, Sasmitha |
+| 🔄 | Employee portal: registration, sign-in and sessions implemented (P3, under review); rate limiting and event delivery pending | 21 Dec | 4 Jan | Eran, Dulmi, Janitha, Sasmitha |
 | ⬜ | Monitoring API: token, validation, duplicates, detection recovery | 21 Dec | 5 Jan | Dulmi, Eran, Dulanjen |
 | ⬜ | Rule engine with R1, R2 and R3 | 23 Dec | 1 Jan | Janitha, Sasmitha, Dulanjen |
 | ⬜ | Alerts with reasons, evidence, priority and R1 to R3 upgrade | 29 Dec | 5 Jan | Janitha, Sasmitha, Dulanjen |
