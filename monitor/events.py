@@ -148,13 +148,26 @@ def validate_event(event):
     return None
 
 def process_detection(event, conn):
-    """Run detection for an already committed event."""
+    """Run detection for a stored event that still needs processing."""
 
     event_id = event["event_id"]
 
     try:
         with conn:
             conn.execute("BEGIN IMMEDIATE")
+
+            existing = conn.execute(
+                """
+                SELECT detection_status
+                FROM events
+                WHERE event_id = ?
+                """,
+                (event_id,)
+            ).fetchone()
+
+            # Do not process missing or already completed events.
+            if existing is None or existing["detection_status"] == "done":
+                return "skipped"
 
             run(LoginEvent(**event), conn)
 
@@ -166,6 +179,8 @@ def process_detection(event, conn):
                 """,
                 ("done", event_id)
             )
+
+        return "done"
 
     except Exception:
         current_app.logger.exception(
@@ -180,6 +195,7 @@ def process_detection(event, conn):
                     UPDATE events
                     SET detection_status = ?
                     WHERE event_id = ?
+                    AND detection_status IN ('pending', 'error')
                     """,
                     ("error", event_id)
                 )
@@ -190,6 +206,7 @@ def process_detection(event, conn):
                 event_id
             )
 
+        return "error"
 
 def store_event(event):
     """Store a new event or identify a duplicate."""
