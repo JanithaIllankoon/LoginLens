@@ -37,4 +37,8 @@ def build_app(test_config: dict | None = None) -> Flask:
     app.cli.add_command(rerun.detection_cli)
 
     proxy.trust_only_caddy(app)
+
+    # Recover pending and failed detection events at startup (A5).
+    rerun.recover_on_startup(app)
+
     return app

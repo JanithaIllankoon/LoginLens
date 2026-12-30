@@ -64,10 +64,35 @@ Run the portal authentication tests separately using:
 
 Tests use temporary databases and fictional employee accounts.
 
+## Detection recovery (A5)
+
+[test_detection_recovery.py](test_detection_recovery.py) covers:
+
+- Recovery of events with `pending` and `error` detection statuses.
+- Chronological processing and arrival order for equal timestamps.
+- Exclusion of previously completed events.
+- Rollback of simulated partial detection writes.
+- Preservation of failed events and successful retry after a detection failure.
+- Continued processing of other events after an individual failure.
+- Automatic detection recovery when the application restarts.
+- Compatibility with initial database creation and missing databases.
+- Manual CLI recovery and reporting of successful and failed attempts.
+- Prevention of concurrent detection processing of the same event.
+- Recovery before Flask begins serving requests.
+- Prevention of unintended recovery during maintenance commands.
+
+Run the recovery tests separately using:
+
+```bash
+python -m pytest tests/test_detection_recovery.py -v
+```
+
+These tests use temporary SQLite databases and simulated detection writes. Full alert persistence and recovery integration testing remains dependent on D3.
+
 ## Still to write
 
 - A regular employee cannot open the admin dashboard.
 - A delivery failure is visible, and sign-in still completes within the agreed deadline.
-- Detection failure recovery, including rerunning pending and failed events without duplicating alerts or evidence.
+- Integration testing of detection recovery with real persisted alerts and evidence after D3.
 - Concurrent event submission and end-to-end event delivery.
 - Saving triggers and alerts, and upgrading an open R1 alert to R3 (D3).

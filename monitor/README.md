@@ -1,6 +1,6 @@
 # Monitoring app
 
-The monitoring application runs, and the event API (A2) has been implemented, tested and merged. Rules R1 to R3 have been implemented, tested and merged into main. Detection integration (A3) has been implemented and locally tested. Detection recovery (A5), alert persistence (D3), context-aware priority (D4) and administrator dashboard functionality are still under development.
+The monitoring application runs, and the event API (A2), rules R1 to R3 and detection integration (A3) have been implemented, tested and merged into main. Detection recovery (A5) has been implemented and locally tested, awaiting review. Alert persistence (D3), context-aware priority (D4) and the remaining administrator dashboard functionality are still under development.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md#where-each-task-goes) shows where each task goes.
 
@@ -43,6 +43,36 @@ Both pages use [layout.html](templates/monitor/layout.html). The sidebar shows t
 
 Automated API and detection integration tests are available in [test_monitor_events.py](../tests/test_monitor_events.py).
 
+
+### Detection recovery (A5)
+
+- Recovers events with detection status `pending` or `error`.
+- Processes outstanding events in timestamp order, using SQLite rowid as the arrival-order tie-breaker.
+- Reuses the existing A3 detection transaction.
+- Marks successfully recovered events as `done`.
+- Rolls back partial detection writes and marks failed events as `error` for later retry.
+- Continues recovering other outstanding events when an individual detection attempt fails.
+- Prevents repeated processing of completed events, including concurrent detection attempts.
+- Automatically recovers outstanding events when the monitoring application starts.
+- Skips automatic recovery when the database has not been initialised or a Flask maintenance command is invoked.
+
+#### Manual recovery
+
+From the monitoring application folder, with the project environment active, run:
+
+```bash
+flask detection rerun
+```
+
+The command reports the numbers of completed, failed and skipped events. It returns a non-zero exit status if any detection attempts fail.
+
+Recovery does not delete or recreate the database. Failed events remain available for future recovery attempts.
+
+Automated recovery tests are provided in [test_detection_recovery.py](../tests/test_detection_recovery.py).
+
+Full recovery of persisted alerts and evidence requires integration verification with D3.
+
+
 ### Detection rules (D2)
 
 - Rules R1 to R3 are implemented and tested in [rules.py](detection/rules.py), with their settings in [config.py](detection/config.py).
@@ -53,7 +83,7 @@ Automated API and detection integration tests are available in [test_monitor_eve
 ## Remaining functionality
 
 - **API reliability and integration testing (A4):** Remaining concurrent submission and end-to-end delivery tests.
-- **Detection failure recovery (A5):** Recover and rerun pending or failed detection.
+- **Detection recovery integration testing:** Verify A5 recovery with persisted alerts and evidence once D3 is implemented.
 - **Alerts (D3):** Save each trigger and alert with its supporting events, and upgrade an open R1 alert to R3.
 - **Context-aware priority:** Lowers the priority of familiar shared-network R2 activity without hiding it.
 - **Admin dashboard:** Sign-in and roles (B1), live queue and history (B3, B6), evidence timeline (B4) and review decisions (B5).
